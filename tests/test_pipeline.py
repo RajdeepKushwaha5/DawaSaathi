@@ -32,9 +32,10 @@ GOLD = {
 @pytest.mark.parametrize("case_id", sorted(GOLD))
 def test_perfect_reading_reproduces_reference_card(case_id):
     refs = {r["id"]: r for r in map(json.loads, (DATA / "challenge.jsonl").open(encoding="utf-8"))}
-    result = run(GOLD[case_id])
-    assert result.certain
-    assert result.text == refs[case_id]["completion"]
+    source = refs[case_id]["prompt"].rsplit("\n\nUSER:\n", 1)[1]
+    for result in (run(GOLD[case_id]), run(GOLD[case_id], source=source)):   # source checks never block a correct reading
+        assert result.certain
+        assert result.text == refs[case_id]["completion"]
 
 
 @pytest.mark.parametrize("raw", ["", "Telma 40 hai", '{"items": "x"}', '{"items": [{"brand": ""}]}',
@@ -100,3 +101,30 @@ def test_extraction_targets_follow_the_contract():
 
 def test_extraction_generation_is_deterministic():
     assert generate(50, "val", seed=3) == generate(50, "val", seed=3)
+
+
+# ---------------------------------------------------------------- checks against the source text (run 3)
+
+def test_repaired_brand_not_printed_on_the_bill_asks_user():   # bill says Rscefur, model "fixed" it to Rcefur
+    bill = "Pharmacy bill:\nRscefur 500mg 10x2 Rs.1980.00"
+    result = run([item("Rcefur 500mg", pack=10, strips=2, amount=1980.0)], source=bill)
+    assert not result.certain
+
+
+def test_brand_printed_on_the_bill_is_answered():
+    bill = "Pharmacy bill:\nRscefur 500mg 10x2 Rs.1980.00"
+    assert run([item("Rscefur 500mg", pack=10, strips=2, amount=1980.0)], source=bill).certain
+
+
+def test_spoken_strength_counts_as_grounded():
+    note = "telma chalis subah ek, patta 15 goli ka 123 rupay"
+    assert run([item("Telma 40", pack=15, strips=1, amount=123.0, dose=1)], source=note).certain
+
+
+def test_ocr_lookalike_brand_resolves_to_catalogue():          # OCR read "Apin" as "Apln"
+    assert run([item("Apln 5mg", dose=2)]).facts[0].brand is not None
+
+
+def test_dose_code_on_the_line_is_read_by_code_not_model():    # model said 2, the slip says 1-1-1
+    rx = "Prescription:\nTabSilowel-D1-1-1x30days"
+    assert run([item("Silowel-D", dose=2)], source=rx).facts[0].doses_per_day == 3

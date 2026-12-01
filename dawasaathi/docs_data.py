@@ -184,9 +184,9 @@ def build_train(rows: list[dict], seed: str, workers: int) -> list[dict]:
         return pool.map(variant, tasks, chunksize=8)
 
 
-def eval_task(task: tuple[str, str, str, str]) -> dict:
-    row_id, message, style, kind = task
-    rng = random.Random(f"heldout-{row_id}-{kind}")
+def eval_task(task: tuple[str, str, str, str, str]) -> dict:
+    row_id, message, style, kind, seed = task
+    rng = random.Random(f"{seed}-{row_id}-{kind}")
     if kind == "photo":
         from .ocr import image_text
         image = render_photo(message, style, rng)
@@ -196,17 +196,27 @@ def eval_task(task: tuple[str, str, str, str]) -> dict:
     return {"id": row_id, "prompt": EXTRACT_INSTRUCTION + text, "message": text}
 
 
-def build_eval(val_path: Path, workers: int) -> dict[str, list[dict]]:
+def build_eval(val_path: Path, workers: int, seed: str = "heldout", suffix: str = "") -> dict[str, list[dict]]:
+    """suffix "_b" re-renders the same held-out messages with fresh fonts, blur and light: a set never
+    looked at while writing the pipeline's checks, so its numbers are not tuned to the test."""
     refs = [json.loads(line) for line in val_path.open(encoding="utf-8")]
-    tasks = {"val_photo": [], "val_pdf": []}
+    tasks = {f"val_photo{suffix}": [], f"val_pdf{suffix}": []}
     for r in refs:
         msg = r["prompt"].split(USER_MARK, 1)[1]
         if r["style"] in ("bill", "prescription"):
-            tasks["val_photo"].append((r["id"], msg, r["style"], "photo"))
-        if r["style"] == "bill":
-            tasks["val_pdf"].append((r["id"], msg, r["style"], "pdf"))
+            tasks[f"val_photo{suffix}"].append((r["id"], msg, r["style"], "photo", seed))
+        if r["style"] == "bill" and not suffix:
+            tasks[f"val_pdf{suffix}"].append((r["id"], msg, r["style"], "pdf", seed))
     with Pool(workers) as pool:
-        return {name: pool.map(eval_task, t, chunksize=4) for name, t in tasks.items()}
+        return {name: pool.map(eval_task, t, chunksize=4) for name, t in tasks.items() if t}
+
+
+def write_eval(sets: dict[str, list[dict]], out: Path) -> None:
+    for name, items in sets.items():
+        path = out / f"{name}_inputs.jsonl"
+        path.write_text("".join(json.dumps({"id": x["id"], "prompt": x["prompt"]}, ensure_ascii=False) + "\n"
+                                for x in items), encoding="utf-8")
+        print(f"{name}: {len(items)} -> {path}")
 
 
 def save_samples(rows: list[dict], out: Path, n: int = 12) -> None:
@@ -224,7 +234,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=Path("data/extract_docs"))
     parser.add_argument("--eval-out", type=Path, default=Path("kaggle/eval-inputs"))
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--fresh-photos", action="store_true", help="only write the untouched val_photo_b set")
     args = parser.parse_args(argv)
+    if args.fresh_photos:
+        write_eval(build_eval(args.val, args.workers, seed="fresh-b", suffix="_b"), args.eval_out)
+        return
 
     rows = [json.loads(line) for line in args.train.open(encoding="utf-8")]
     train = build_train(rows, "run3-docs", args.workers)

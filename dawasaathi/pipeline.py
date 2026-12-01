@@ -20,7 +20,7 @@ from functools import lru_cache
 from .catalog import BrandItem
 from .dataset import DOSE_HI, Line, answer
 from .engine import CANNOT_VERIFY, Catalog, Verdict, check, load_catalog
-from .extract_data import FIELDS
+from .extract_data import FIELDS, HINGLISH_NUM
 from .pricing import max_legal_price_per_unit
 
 SURE, CONFIRM, UNUSABLE = 1.0, 0.5, 0.0
@@ -28,6 +28,12 @@ FUZZY_CUTOFF = 0.88
 PRICE_SANITY = (0.2, 5.0)      # paid / listed per unit outside this band = probable misread
 OVERCHARGE_ROOM = 3.0          # ...unless still within 3x the legal NPPA maximum (a real overcharge, not a misread)
 MAX_ITEMS = 12
+OCR_FOLD = str.maketrans({"0": "o", "1": "l", "i": "l", "5": "s", "8": "b", "|": "l"})   # look-alikes OCR swaps
+DOSE_CODE = re.compile(r"([0-4])\s*-\s*([0-4])\s*-\s*([0-4])(?!\d)")                    # 1-0-1 = morning-noon-night
+DEVANAGARI = re.compile(r"[ऀ-ॿ]")
+DIGITS = re.compile(r"[\d.]+")
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+SPOKEN = {word: str(n) for n, word in HINGLISH_NUM.items() if " " not in word}       # "chalis" -> "40"
 
 
 class ExtractionError(ValueError):
@@ -95,29 +101,91 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name)
 
 
+def fold(text: str) -> str:
+    """norm() with OCR look-alikes merged, so "Apln 5mg" and "Apin 5mg" compare equal."""
+    return norm(text).replace("rn", "m").translate(OCR_FOLD)
+
+
+@dataclass(frozen=True)
+class BrandIndex:
+    by_norm: dict[str, list[BrandItem]]
+    by_fold: dict[str, list[BrandItem]]
+    by_prefix: dict[str, list[str]]
+    by_initial: dict[str, list[str]]
+
+
 @lru_cache(maxsize=1)
-def brand_index() -> tuple[dict[str, list[BrandItem]], dict[str, list[str]]]:
+def brand_index() -> BrandIndex:
     by_norm: dict[str, list[BrandItem]] = defaultdict(list)
+    by_fold: dict[str, list[BrandItem]] = defaultdict(list)
     for brand in load_catalog().brands_by_name.values():
         by_norm[norm(brand.name)].append(brand)
+        by_fold[fold(brand.name)].append(brand)
     by_prefix: dict[str, list[str]] = defaultdict(list)
+    by_initial: dict[str, list[str]] = defaultdict(list)
     for key in by_norm:
         by_prefix[key[:2]].append(key)
-    return dict(by_norm), dict(by_prefix)
+        by_initial[key[:1]].append(key)
+    return BrandIndex(dict(by_norm), dict(by_fold), dict(by_prefix), dict(by_initial))
+
+
+def one_product(hits: list[BrandItem]) -> float:
+    return SURE if len({h.product.key for h in hits}) == 1 else CONFIRM
 
 
 def resolve_brand(text: str) -> tuple[BrandItem | None, float]:
-    by_norm, by_prefix = brand_index()
+    index = brand_index()
     key = norm(text)
     if not key:
         return None, UNUSABLE
-    hits = by_norm.get(key) or by_norm.get(key.replace("mg", ""))
+    hits = index.by_norm.get(key) or index.by_norm.get(key.replace("mg", ""))
     if hits:
-        return hits[0], SURE if len({h.product.key for h in hits}) == 1 else CONFIRM
-    close = difflib.get_close_matches(key, by_prefix.get(key[:2], []), n=1, cutoff=FUZZY_CUTOFF)
-    if close:
-        return by_norm[close[0]][0], CONFIRM
+        return hits[0], one_product(hits)
+    folded = index.by_fold.get(fold(text))
+    if folded:                                   # same letters up to OCR look-alikes (l/1/i, O/0, rn/m)
+        return folded[0], one_product(folded)
+    for bucket in (index.by_prefix.get(key[:2], []), index.by_initial.get(key[:1], [])):
+        close = difflib.get_close_matches(key, bucket, n=1, cutoff=FUZZY_CUTOFF)
+        if close:
+            return index.by_norm[close[0]][0], CONFIRM
     return None, SURE      # confidently unknown: the answer says "not in our data"
+
+
+# ---------------------------------------------------------------- 2b. check the reading against the source text
+
+def numbers(text: str) -> set[str]:
+    return set(NUMBER.findall(text))
+
+
+def grounded(brand_text: str, source: str | None) -> bool:
+    """The brand the model returned must be in the message (up to OCR look-alikes): its letters, and
+    its strength either as digits or spoken ("telma chalis" = Telma 40). Devanagari names are
+    transliterated by design, so they are not letter-checked."""
+    if source is None or DEVANAGARI.search(source) or fold(brand_text) in fold(source):
+        return True
+    letters = fold(DIGITS.sub("", brand_text))
+    spoken = " ".join(SPOKEN.get(word, word) for word in re.findall(r"[a-z0-9.]+", source.lower()))
+    return bool(letters) and letters in fold(DIGITS.sub("", source)) and numbers(brand_text) <= numbers(spoken)
+
+
+def dose_code(brand_text: str, source: str | None) -> int | None:
+    """Doses per day from a 1-0-1 style code on the brand's own line; code reads it, not the model."""
+    if not source:
+        return None
+    key = fold(brand_text)
+    for line in source.splitlines():
+        codes = DOSE_CODE.findall(line)
+        if key and key in fold(line) and len(codes) == 1:
+            total = sum(map(int, codes[0]))
+            return total or None
+    return None
+
+
+def with_source(item: dict, source: str | None) -> tuple[dict, bool]:
+    """(item with any code-read dose applied, whether the brand is grounded in the source)."""
+    dose = dose_code(item["brand"], source)
+    updated = {**item, "doses_per_day": dose} if dose and dose in DOSE_HI else item
+    return updated, grounded(item["brand"], source)
 
 
 # ---------------------------------------------------------------- 3. price per unit, dose
@@ -148,8 +216,10 @@ def plausible_price(paid: float, brand: BrandItem) -> bool:
     return ratio > 1 and ceiling is not None and paid <= OVERCHARGE_ROOM * max_legal_price_per_unit(ceiling.ceiling_per_unit)
 
 
-def to_fact(item: dict) -> Fact:
+def to_fact(item: dict, is_grounded: bool = True) -> Fact:
     brand, brand_conf = resolve_brand(item["brand"])
+    if not is_grounded:                      # model "repaired" a name the message does not print: ask
+        brand_conf = min(brand_conf, CONFIRM)
     paid, source, price_conf, strips = unit_price(item, brand)
     doses = item["doses_per_day"]
     stated = doses is not None and doses in DOSE_HI
@@ -170,14 +240,17 @@ def to_line(fact: Fact, catalog: Catalog) -> Line:
 def confirmation(fact: Fact) -> str | None:
     if fact.brand_confidence < SURE and fact.brand is not None:
         return f"क्या आपकी दवा \"{fact.brand.name}\" है? (बिल पर लिखा: {fact.brand_text})"
+    if fact.brand_confidence < SURE:
+        return f"\"{fact.brand_text}\" साफ़ नहीं पढ़ा गया। दवा का सही नाम लिखें।"
     if fact.price_confidence < SURE:
         return f"{fact.brand.name if fact.brand else fact.brand_text}: कितनी गोलियाँ ली और कुल कितने रुपये दिए?"
     return None
 
 
-def run(items: list[dict], catalog: Catalog | None = None) -> Result:
+def run(items: list[dict], catalog: Catalog | None = None, source: str | None = None) -> Result:
+    """source = the user's message (or OCR text); when given, every reading is checked against it."""
     catalog = catalog or load_catalog()
-    facts = tuple(to_fact(item) for item in items)
+    facts = tuple(to_fact(*with_source(item, source)) for item in items)
     if not facts:
         return Result("कोई दवा नहीं मिली। बिल या पर्चे की साफ़ फ़ोटो भेजें, या दवा का नाम लिखें।", facts,
                       ("कोई दवा नहीं मिली",))
@@ -185,9 +258,9 @@ def run(items: list[dict], catalog: Catalog | None = None) -> Result:
     return Result(answer([to_line(f, catalog) for f in facts]), facts, asks)
 
 
-def run_raw(raw: str, catalog: Catalog | None = None) -> Result:
+def run_raw(raw: str, catalog: Catalog | None = None, source: str | None = None) -> Result:
     """Model output -> Result. Unparseable output abstains instead of guessing."""
     try:
-        return run(parse_extraction(raw), catalog)
+        return run(parse_extraction(raw), catalog, source)
     except ExtractionError as error:
         return Result("माफ़ कीजिए, बिल ठीक से पढ़ा नहीं जा सका। कृपया साफ़ फ़ोटो दोबारा भेजें।", (), (f"unreadable: {error}",))

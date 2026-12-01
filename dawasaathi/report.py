@@ -15,6 +15,7 @@ from .neuro_eval import example_correct
 from .pipeline import run_raw
 
 BOOTSTRAPS = 1000
+USER_MARK = "\n\nUSER:\n"
 OUTCOMES = ("correct", "asked", "wrong")
 
 
@@ -24,13 +25,30 @@ def outcome(ref: dict, text: str, asked: bool) -> str:
     return "correct" if example_correct(ref, text, score_example(ref, text), need_safety=False) else "wrong"
 
 
-def outcomes(refs: dict, pred_path: Path, mode: str) -> dict[str, str]:
+INPUTS = Path("kaggle/eval-inputs")
+SET_INPUTS = {"val300_noisy": "val300_noisy_inputs.jsonl", "val300_fewshot": "val300_inputs.jsonl",
+              "val300": "val300_inputs.jsonl", "val_photo_b": "val_photo_b_inputs.jsonl",
+              "val_photo": "val_photo_inputs.jsonl", "val_pdf": "val_pdf_inputs.jsonl",
+              "challenge": "challenge_inputs.jsonl"}
+
+
+def sources(pred_path: Path) -> dict[str, str]:
+    """The message each prediction was read from (what the user sent, or the OCR text)."""
+    name = next((v for k, v in SET_INPUTS.items() if pred_path.stem.endswith(k)), None)
+    if name is None or not (INPUTS / name).exists():
+        return {}
+    rows = map(json.loads, (INPUTS / name).open(encoding="utf-8"))
+    return {r["id"]: r["prompt"].rsplit(USER_MARK, 1)[1] for r in rows}
+
+
+def outcomes(refs: dict, pred_path: Path, mode: str, grounded: bool = True) -> dict[str, str]:
     result = {}
+    source = sources(pred_path) if grounded else {}
     for p in map(json.loads, pred_path.open(encoding="utf-8")):
         if p["id"] not in refs:
             continue
         if mode == "neuro":
-            r = run_raw(p["prediction"])
+            r = run_raw(p["prediction"], source=source.get(p["id"]))
             result[p["id"]] = outcome(refs[p["id"]], r.text, not r.certain)
         else:
             result[p["id"]] = outcome(refs[p["id"]], p["prediction"] or "", False)
@@ -74,6 +92,9 @@ SYSTEMS = [  # (label, reference file, prediction file, mode)
     ("PHOTO->OCR: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_photo.jsonl", "neuro"),
     ("PHOTO->OCR: Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_photo.jsonl", "neuro"),
     ("PHOTO->OCR: Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_photo.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_photo_b.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_photo_b.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_photo_b.jsonl", "neuro"),
     ("PDF: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_pdf.jsonl", "neuro"),
     ("PDF: Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_pdf.jsonl", "neuro"),
     ("PDF: Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_pdf.jsonl", "neuro"),

@@ -24,10 +24,9 @@ BATCH, MAX_NEW = 8, 400
 INPUTS = sorted(glob.glob("/kaggle/input/**/*.jsonl", recursive=True))
 SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_noisy",
         "val300_fewshot_inputs.jsonl": "val300_fewshot", "val_photo_inputs.jsonl": "val_photo",
-        "val_pdf_inputs.jsonl": "val_pdf", "challenge_inputs.jsonl": "challenge"}
-WANT = {"base": {"val_photo", "val_pdf"},                      # each model runs only what it has not been scored on
-        "finetuned": {"val_photo", "val_pdf"},
-        "run3": {"val300", "val300_noisy", "val_photo", "val_pdf", "challenge"}}
+        "val_pdf_inputs.jsonl": "val_pdf", "challenge_inputs.jsonl": "challenge",
+        "val_photo_b_inputs.jsonl": "val_photo_b"}
+WANT = {"base": {"val_photo_b"}, "finetuned": {"val_photo_b"}, "run3": {"val_photo_b"}}   # fresh photos only
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
 model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
