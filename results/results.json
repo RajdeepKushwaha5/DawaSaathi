@@ -99,6 +99,256 @@
       }
     }
   },
+  "Qwen3.5-4B reader + engine (base, zero-shot)": {
+    "n": 300,
+    "correct": {
+      "pct": 77.3,
+      "ci95": [
+        72.7,
+        82.3
+      ]
+    },
+    "asked": {
+      "pct": 11.0,
+      "ci95": [
+        7.7,
+        15.0
+      ]
+    },
+    "wrong": {
+      "pct": 11.7,
+      "ci95": [
+        8.3,
+        15.3
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 85.8,
+        "asked": 8.3,
+        "wrong": 5.8
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 81.8,
+        "asked": 16.4,
+        "wrong": 1.8
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 80.6,
+        "asked": 11.1,
+        "wrong": 8.3
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 49.1,
+        "asked": 11.3,
+        "wrong": 39.6
+      }
+    }
+  },
+  "Qwen3.5-4B reader + engine (base, 4-shot prompt)": {
+    "n": 300,
+    "correct": {
+      "pct": 69.3,
+      "ci95": [
+        64.3,
+        74.7
+      ]
+    },
+    "asked": {
+      "pct": 19.7,
+      "ci95": [
+        15.0,
+        24.3
+      ]
+    },
+    "wrong": {
+      "pct": 11.0,
+      "ci95": [
+        7.7,
+        14.3
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 70.8,
+        "asked": 28.3,
+        "wrong": 0.8
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 52.7,
+        "asked": 23.6,
+        "wrong": 23.6
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 76.4,
+        "asked": 12.5,
+        "wrong": 11.1
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 73.6,
+        "asked": 5.7,
+        "wrong": 20.8
+      }
+    }
+  },
+  "Qwen3.5-4B reader + engine (FINE-TUNED)": {
+    "n": 300,
+    "correct": {
+      "pct": 98.3,
+      "ci95": [
+        96.7,
+        99.7
+      ]
+    },
+    "asked": {
+      "pct": 1.7,
+      "ci95": [
+        0.3,
+        3.3
+      ]
+    },
+    "wrong": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 99.2,
+        "asked": 0.8,
+        "wrong": 0.0
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 96.4,
+        "asked": 3.6,
+        "wrong": 0.0
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 97.2,
+        "asked": 2.8,
+        "wrong": 0.0
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      }
+    }
+  },
+  "NOISY: Qwen3.5-4B base zero-shot": {
+    "n": 300,
+    "correct": {
+      "pct": 50.7,
+      "ci95": [
+        45.3,
+        56.3
+      ]
+    },
+    "asked": {
+      "pct": 35.7,
+      "ci95": [
+        30.0,
+        41.3
+      ]
+    },
+    "wrong": {
+      "pct": 13.7,
+      "ci95": [
+        10.0,
+        17.3
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 58.3,
+        "asked": 30.0,
+        "wrong": 11.7
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 58.2,
+        "asked": 38.2,
+        "wrong": 3.6
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 43.1,
+        "asked": 37.5,
+        "wrong": 19.4
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 35.8,
+        "asked": 43.4,
+        "wrong": 20.8
+      }
+    }
+  },
+  "NOISY: Qwen3.5-4B FINE-TUNED": {
+    "n": 300,
+    "correct": {
+      "pct": 63.3,
+      "ci95": [
+        57.7,
+        68.7
+      ]
+    },
+    "asked": {
+      "pct": 32.0,
+      "ci95": [
+        26.7,
+        37.0
+      ]
+    },
+    "wrong": {
+      "pct": 4.7,
+      "ci95": [
+        2.3,
+        7.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 68.3,
+        "asked": 29.2,
+        "wrong": 2.5
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 65.5,
+        "asked": 30.9,
+        "wrong": 3.6
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 55.6,
+        "asked": 33.3,
+        "wrong": 11.1
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 60.4,
+        "asked": 37.7,
+        "wrong": 1.9
+      }
+    }
+  },
   "CHALLENGE: Gemma-4-31B end-to-end (base)": {
     "n": 10,
     "correct": {

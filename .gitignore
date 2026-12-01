@@ -28,3 +28,5 @@ data/extract/train.*
 data/extract3k/train.*
 .claude/
 kaggle/reader-adapter/*.safetensors
+data/extract_docs/train.*
+models/run3_artifact.bin

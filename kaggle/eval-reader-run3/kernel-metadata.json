@@ -1,0 +1,16 @@
+{
+  "id": "rjdpsk/dawasaathi-reader-eval-run3",
+  "title": "dawasaathi-reader-eval-run3",
+  "code_file": "eval_reader.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "rjdpsk/dawasaathi-eval-inputs",
+    "rjdpsk/dawasaathi-reader-4b-run3-adapter"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

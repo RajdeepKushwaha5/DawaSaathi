@@ -23,7 +23,11 @@ TAG = os.environ.get("DAWA_TAG", "")
 BATCH, MAX_NEW = 8, 400
 INPUTS = sorted(glob.glob("/kaggle/input/**/*.jsonl", recursive=True))
 SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_noisy",
-        "val300_fewshot_inputs.jsonl": "val300_fewshot"}   # earlier sets (challenge, reader_val) already scored
+        "val300_fewshot_inputs.jsonl": "val300_fewshot", "val_photo_inputs.jsonl": "val_photo",
+        "val_pdf_inputs.jsonl": "val_pdf", "challenge_inputs.jsonl": "challenge"}
+WANT = {"base": {"val_photo", "val_pdf"},                      # each model runs only what it has not been scored on
+        "finetuned": {"val_photo", "val_pdf"},
+        "run3": {"val300", "val300_noisy", "val_photo", "val_pdf", "challenge"}}
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
 model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
@@ -36,7 +40,7 @@ if adapters:
     loaded = sum(float(p.abs().sum()) for n, p in model.named_parameters() if "lora_B" in n)
     print("sum |lora_B| (0 means weights did not load):", loaded, flush=True)
     assert lora_layers > 0 and loaded > 0, "adapter did not attach"
-    TAG = TAG or "finetuned"
+    TAG = TAG or ("run3" if "run3" in adapters[0] else "finetuned")
 TAG = TAG or "base"
 model.eval()
 print("model:", MODEL_ID, "| adapter:", adapters[:1], "| tag:", TAG, "| inputs:", INPUTS, flush=True)
@@ -49,7 +53,7 @@ def render(prompt: str) -> str:
 
 for path in INPUTS:
     name = SETS.get(os.path.basename(path))
-    if not name or (adapters and name.endswith("fewshot")):     # few-shot prompting is the base-model baseline only
+    if name not in WANT[TAG]:
         continue
     rows = [json.loads(line) for line in open(path, encoding="utf-8")]
     out_path = f"/kaggle/working/{TAG}_{name}.jsonl"
