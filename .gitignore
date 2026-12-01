@@ -1,0 +1,29 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# python / tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# local working files
+preds/
+scratch/
+*.stills/
+
+# large third-party raw file (re-download with scripts; documented in data/raw/SOURCES.md)
+data/raw/brands.csv
+
+# large generated / downloaded artefacts (regenerate deterministically; published on Hugging Face)
+models/
+data/adapted/
+data/v1_labels/
+data/train.jsonl
+data/train.csv
+data/extract/train.*
+data/extract3k/train.*
+.claude/

@@ -1,0 +1,10 @@
+{
+  "examples": 10,
+  "correct_generic_%": 100.0,
+  "false_match_examples_%": 0.0,
+  "saving_within_Rs1_%": 78.6,
+  "saving_exact_%": 0.0,
+  "overcharge_caught_%": 0.0,
+  "safety_line_%": 0.0,
+  "exact_format_%": 0.0
+}

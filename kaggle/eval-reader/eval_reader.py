@@ -1,0 +1,61 @@
+"""DawaSaathi reader evaluation on a free Kaggle GPU.
+
+Runs a reader model (base Qwen3.5-4B, or base + the AutoScientist LoRA adapter) on the extraction
+prompts and writes one predictions file per test set. Scoring happens offline with
+`python -m dawasaathi.neuro_eval score ... --mode neuro`, so every number is reproducible.
+"""
+
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=4.57", "peft", "accelerate"], check=True)
+
+import torch  # noqa: E402
+from transformers import AutoModelForImageTextToText, AutoTokenizer  # noqa: E402
+
+MODEL_ID = "Qwen/Qwen3.5-4B"
+ADAPTER_GLOB = "/kaggle/input/**/adapter_config.json"     # present only when an adapter dataset is attached
+TAG = os.environ.get("DAWA_TAG", "")
+BATCH, MAX_NEW = 8, 400
+INPUTS = sorted(glob.glob("/kaggle/input/**/*.jsonl", recursive=True))
+SETS = {"challenge_inputs.jsonl": "challenge", "val_e2e_inputs.jsonl": "val_e2e", "reader_val.jsonl": "reader_val"}
+
+tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
+model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
+adapters = glob.glob(ADAPTER_GLOB, recursive=True)
+if adapters:
+    from peft import PeftModel
+    model = PeftModel.from_pretrained(model, os.path.dirname(adapters[0]))
+    TAG = TAG or "finetuned"
+TAG = TAG or "base"
+model.eval()
+print("model:", MODEL_ID, "| adapter:", adapters[:1], "| tag:", TAG, "| inputs:", INPUTS, flush=True)
+
+
+def render(prompt: str) -> str:
+    messages = [{"role": "user", "content": prompt}]
+    return tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+
+
+for path in INPUTS:
+    name = SETS.get(os.path.basename(path))
+    if not name:
+        continue
+    rows = [json.loads(line) for line in open(path, encoding="utf-8")]
+    out_path = f"/kaggle/working/{TAG}_{name}.jsonl"
+    start = time.time()
+    with open(out_path, "w", encoding="utf-8") as out:
+        for i in range(0, len(rows), BATCH):
+            batch = rows[i: i + BATCH]
+            enc = tok([render(r["prompt"]) for r in batch], return_tensors="pt", padding=True).to(model.device)
+            with torch.no_grad():
+                gen = model.generate(**enc, max_new_tokens=MAX_NEW, do_sample=False, pad_token_id=tok.pad_token_id)
+            for r, seq in zip(batch, gen[:, enc["input_ids"].shape[1]:]):
+                out.write(json.dumps({"id": r["id"], "prediction": tok.decode(seq, skip_special_tokens=True)}, ensure_ascii=False) + "\n")
+            out.flush()
+            print(f"{name}: {min(i + BATCH, len(rows))}/{len(rows)}  {time.time() - start:.0f}s", flush=True)
+    print("wrote", out_path, flush=True)
