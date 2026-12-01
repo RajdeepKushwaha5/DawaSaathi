@@ -27,3 +27,4 @@ data/train.csv
 data/extract/train.*
 data/extract3k/train.*
 .claude/
+kaggle/reader-adapter/*.safetensors
