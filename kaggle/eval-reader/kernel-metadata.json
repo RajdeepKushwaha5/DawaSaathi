@@ -7,7 +7,10 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["rjdpsk/dawasaathi-eval-inputs"],
+  "dataset_sources": [
+    "rjdpsk/dawasaathi-eval-inputs",
+    "rjdpsk/dawasaathi-reader-4b-adapter"
+  ],
   "competition_sources": [],
   "kernel_sources": []
 }

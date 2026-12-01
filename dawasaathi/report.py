@@ -1,0 +1,108 @@
+"""Results report: every system on the same examples, with 95% bootstrap intervals and per-style slices.
+
+Writes results/results.json and results/RESULTS.md. Systems whose prediction files are missing are skipped.
+Usage: python -m dawasaathi.report
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from .evaluate import score_example
+from .neuro_eval import example_correct
+from .pipeline import run_raw
+
+BOOTSTRAPS = 1000
+OUTCOMES = ("correct", "asked", "wrong")
+
+
+def outcome(ref: dict, text: str, asked: bool) -> str:
+    if asked:
+        return "asked"
+    return "correct" if example_correct(ref, text, score_example(ref, text), need_safety=False) else "wrong"
+
+
+def outcomes(refs: dict, pred_path: Path, mode: str) -> dict[str, str]:
+    result = {}
+    for p in map(json.loads, pred_path.open(encoding="utf-8")):
+        if p["id"] not in refs:
+            continue
+        if mode == "neuro":
+            r = run_raw(p["prediction"])
+            result[p["id"]] = outcome(refs[p["id"]], r.text, not r.certain)
+        else:
+            result[p["id"]] = outcome(refs[p["id"]], p["prediction"] or "", False)
+    return result
+
+
+def rates(values: list[str]) -> dict[str, float]:
+    n = len(values)
+    return {k: 100 * values.count(k) / n for k in OUTCOMES}
+
+
+def interval(values: list[str], key: str, rng: random.Random) -> tuple[float, float]:
+    samples = sorted(rates([rng.choice(values) for _ in values])[key] for _ in range(BOOTSTRAPS))
+    return samples[int(0.025 * BOOTSTRAPS)], samples[int(0.975 * BOOTSTRAPS) - 1]
+
+
+def summarize(refs: dict, outs: dict[str, str], seed: int = 0) -> dict:
+    rng = random.Random(seed)
+    values = list(outs.values())
+    summary = {"n": len(values)}
+    for key in OUTCOMES:
+        lo, hi = interval(values, key, rng)
+        summary[key] = {"pct": round(rates(values)[key], 1), "ci95": [round(lo, 1), round(hi, 1)]}
+    by_style: dict[str, list[str]] = {}
+    for i, o in outs.items():
+        by_style.setdefault(refs[i]["style"], []).append(o)
+    summary["by_style"] = {s: {"n": len(v), **{k: round(x, 1) for k, x in rates(v).items()}} for s, v in sorted(by_style.items())}
+    return summary
+
+
+SYSTEMS = [  # (label, reference file, prediction file, mode)
+    ("Gemma-4-31B end-to-end (base)", "data/val.jsonl", "preds/base_gemma4_31b.jsonl", "e2e"),
+    ("Gemma-4-31B reader + engine (base)", "data/val.jsonl", "preds/neuro_base_val.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (base, zero-shot)", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (base, 4-shot prompt)", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300_fewshot.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (FINE-TUNED)", "data/val.jsonl", "preds/dawasaathi-reader-eval-v2/finetuned_val300.jsonl", "neuro"),
+    ("NOISY: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300_noisy.jsonl", "neuro"),
+    ("NOISY: Qwen3.5-4B FINE-TUNED", "data/val.jsonl", "preds/dawasaathi-reader-eval-v2/finetuned_val300_noisy.jsonl", "neuro"),
+    ("CHALLENGE: Gemma-4-31B end-to-end (base)", "data/challenge.jsonl", "preds/base_gemma4_31b_challenge.jsonl", "e2e"),
+    ("CHALLENGE: Qwen3.5-4B base zero-shot", "data/challenge.jsonl", "preds/kaggle_base/base_challenge.jsonl", "neuro"),
+    ("CHALLENGE: Qwen3.5-4B FINE-TUNED", "data/challenge.jsonl", "preds/kaggle_ft/finetuned_challenge.jsonl", "neuro"),
+]
+
+
+def markdown(results: dict) -> str:
+    lines = ["| System | n | Correct % [95% CI] | Asked user % | **Confidently wrong %** [95% CI] |",
+             "|---|---|---|---|---|"]
+    for label, s in results.items():
+        c, a, w = s["correct"], s["asked"], s["wrong"]
+        lines.append(f"| {label} | {s['n']} | {c['pct']} [{c['ci95'][0]}–{c['ci95'][1]}] | {a['pct']} | "
+                     f"**{w['pct']}** [{w['ci95'][0]}–{w['ci95'][1]}] |")
+    lines += ["", "Per style (correct / asked / wrong %):", ""]
+    for label, s in results.items():
+        styles = "; ".join(f"{k} (n={v['n']}): {v['correct']:.0f}/{v['asked']:.0f}/{v['wrong']:.0f}" for k, v in s["by_style"].items())
+        lines.append(f"- {label}: {styles}")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    results = {}
+    for label, ref_path, pred_path, mode in SYSTEMS:
+        if not Path(pred_path).exists():
+            print("skip (no predictions yet):", label)
+            continue
+        refs = {r["id"]: r for r in map(json.loads, Path(ref_path).open(encoding="utf-8"))}
+        results[label] = summarize(refs, outcomes(refs, Path(pred_path), mode))
+    out = Path("results")
+    out.mkdir(exist_ok=True)
+    (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    (out / "RESULTS.md").write_text(markdown(results), encoding="utf-8")
+    print(markdown(results))
+
+
+if __name__ == "__main__":
+    main()

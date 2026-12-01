@@ -5,5 +5,6 @@
   "autoscientist_run1": "cf7357ff-18cc-4bff-aac3-db4998930f32",
   "reader3k_dataset_id": "48a2ef59-af2e-443e-8717-8b3c467f69ab",
   "reader3k_adapt_run_id": "dataset-c319d174-ecf6-4186-b44e-3c06b0db25bb-1796099187087",
-  "reader3k_adapt_dataset_id": "c319d174-ecf6-4186-b44e-3c06b0db25bb"
+  "reader3k_adapt_dataset_id": "c319d174-ecf6-4186-b44e-3c06b0db25bb",
+  "autoscientist_run2_reader4b": "dc9b006a-bd5c-4b59-aaf9-0c63e7cfb195"
 }

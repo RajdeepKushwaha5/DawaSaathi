@@ -1,0 +1,360 @@
+{
+  "Gemma-4-31B end-to-end (base)": {
+    "n": 100,
+    "correct": {
+      "pct": 46.0,
+      "ci95": [
+        36.0,
+        56.0
+      ]
+    },
+    "asked": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "wrong": {
+      "pct": 54.0,
+      "ci95": [
+        44.0,
+        64.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 42,
+        "correct": 23.8,
+        "asked": 0.0,
+        "wrong": 76.2
+      },
+      "hindi": {
+        "n": 21,
+        "correct": 66.7,
+        "asked": 0.0,
+        "wrong": 33.3
+      },
+      "hinglish": {
+        "n": 23,
+        "correct": 60.9,
+        "asked": 0.0,
+        "wrong": 39.1
+      },
+      "prescription": {
+        "n": 14,
+        "correct": 57.1,
+        "asked": 0.0,
+        "wrong": 42.9
+      }
+    }
+  },
+  "Gemma-4-31B reader + engine (base)": {
+    "n": 100,
+    "correct": {
+      "pct": 95.0,
+      "ci95": [
+        90.0,
+        99.0
+      ]
+    },
+    "asked": {
+      "pct": 5.0,
+      "ci95": [
+        1.0,
+        10.0
+      ]
+    },
+    "wrong": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 42,
+        "correct": 90.5,
+        "asked": 9.5,
+        "wrong": 0.0
+      },
+      "hindi": {
+        "n": 21,
+        "correct": 95.2,
+        "asked": 4.8,
+        "wrong": 0.0
+      },
+      "hinglish": {
+        "n": 23,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "prescription": {
+        "n": 14,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      }
+    }
+  },
+  "CHALLENGE: Gemma-4-31B end-to-end (base)": {
+    "n": 10,
+    "correct": {
+      "pct": 70.0,
+      "ci95": [
+        40.0,
+        100.0
+      ]
+    },
+    "asked": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "wrong": {
+      "pct": 30.0,
+      "ci95": [
+        0.0,
+        60.0
+      ]
+    },
+    "by_style": {
+      "antibiotic-bill": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 0.0,
+        "wrong": 100.0
+      },
+      "bill-gst": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-overcharge": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 0.0,
+        "wrong": 100.0
+      },
+      "pan-ec": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-shorthand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-tds": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 0.0,
+        "wrong": 100.0
+      },
+      "thyroid": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "unknown-brand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-devanagari": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-hinglish": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      }
+    }
+  },
+  "CHALLENGE: Qwen3.5-4B base zero-shot": {
+    "n": 10,
+    "correct": {
+      "pct": 70.0,
+      "ci95": [
+        40.0,
+        100.0
+      ]
+    },
+    "asked": {
+      "pct": 30.0,
+      "ci95": [
+        0.0,
+        60.0
+      ]
+    },
+    "wrong": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_style": {
+      "antibiotic-bill": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-gst": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 100.0,
+        "wrong": 0.0
+      },
+      "bill-overcharge": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "pan-ec": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 100.0,
+        "wrong": 0.0
+      },
+      "rx-shorthand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-tds": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "thyroid": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "unknown-brand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-devanagari": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-hinglish": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 100.0,
+        "wrong": 0.0
+      }
+    }
+  },
+  "CHALLENGE: Qwen3.5-4B FINE-TUNED": {
+    "n": 10,
+    "correct": {
+      "pct": 100.0,
+      "ci95": [
+        100.0,
+        100.0
+      ]
+    },
+    "asked": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "wrong": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_style": {
+      "antibiotic-bill": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-gst": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-overcharge": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "pan-ec": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-shorthand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-tds": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "thyroid": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "unknown-brand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-devanagari": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-hinglish": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      }
+    }
+  }
+}

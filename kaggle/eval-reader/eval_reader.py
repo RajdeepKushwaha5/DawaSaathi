@@ -22,7 +22,8 @@ ADAPTER_GLOB = "/kaggle/input/**/adapter_config.json"     # present only when an
 TAG = os.environ.get("DAWA_TAG", "")
 BATCH, MAX_NEW = 8, 400
 INPUTS = sorted(glob.glob("/kaggle/input/**/*.jsonl", recursive=True))
-SETS = {"challenge_inputs.jsonl": "challenge", "val_e2e_inputs.jsonl": "val_e2e", "reader_val.jsonl": "reader_val"}
+SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_noisy",
+        "val300_fewshot_inputs.jsonl": "val300_fewshot"}   # earlier sets (challenge, reader_val) already scored
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
 model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
@@ -30,6 +31,11 @@ adapters = glob.glob(ADAPTER_GLOB, recursive=True)
 if adapters:
     from peft import PeftModel
     model = PeftModel.from_pretrained(model, os.path.dirname(adapters[0]))
+    lora_layers = sum(1 for n, _ in model.named_modules() if n.endswith("lora_A"))
+    print("LoRA modules attached:", lora_layers, flush=True)
+    loaded = sum(float(p.abs().sum()) for n, p in model.named_parameters() if "lora_B" in n)
+    print("sum |lora_B| (0 means weights did not load):", loaded, flush=True)
+    assert lora_layers > 0 and loaded > 0, "adapter did not attach"
     TAG = TAG or "finetuned"
 TAG = TAG or "base"
 model.eval()
@@ -43,7 +49,7 @@ def render(prompt: str) -> str:
 
 for path in INPUTS:
     name = SETS.get(os.path.basename(path))
-    if not name:
+    if not name or (adapters and name.endswith("fewshot")):     # few-shot prompting is the base-model baseline only
         continue
     rows = [json.loads(line) for line in open(path, encoding="utf-8")]
     out_path = f"/kaggle/working/{TAG}_{name}.jsonl"
