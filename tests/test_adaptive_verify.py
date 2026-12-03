@@ -33,3 +33,30 @@ def test_spoken_and_devanagari_numbers_are_normalised():
 
 def test_unchanged_text_is_not_counted_as_new_data():
     assert verified(ORIGINAL, LABEL, ORIGINAL) == (False, "unchanged")
+
+
+def test_bengali_localisation_with_english_brand_and_bengali_digits_is_kept():
+    bengali = "টেলমা নয়, Telma 40 দিনে ২ বার, ১৫ টি ট্যাবলেটের পাতা ১২৩ টাকা"
+    assert verified(ORIGINAL, LABEL, bengali, "bn-Beng-IN")[0]
+
+
+def test_bengali_letters_inside_a_hindi_row_are_rejected():
+    assert verified(ORIGINAL, LABEL, "Telma 40 दिन में 2 बार, 15 গোলী का पत्ता ₹123 का", "hi-Deva-IN") == (False, "mixed script")
+
+
+def test_tamil_row_with_a_changed_price_is_rejected():
+    assert verified(ORIGINAL, LABEL, "Telma 40 ஒரு நாளைக்கு 2 முறை, 15 மாத்திரை அட்டை ₹132", "ta-Taml-IN") == (False, "numbers changed")
+
+
+def test_dose_written_as_a_tamil_word_counts_as_the_number():
+    tamil = "Telma 40 தினமும் இரண்டு முறை, 15 மாத்திரை அட்டை ₹123"
+    assert verified(ORIGINAL, LABEL, tamil, "ta-Taml-IN")[0]
+
+
+def test_shared_danda_is_not_mixed_script():
+    punjabi = "Telma 40 ਦਿਨ ਵਿੱਚ 2 ਵਾਰ, 15 ਗੋਲੀਆਂ ਦੀ ਪੱਤੀ ₹123 ਦੀ।"
+    assert verified(ORIGINAL, LABEL, punjabi, "pa-Guru-IN")[0]
+
+
+def test_translation_returned_in_the_wrong_language_is_rejected():
+    assert verified(ORIGINAL, LABEL, "मैं Telma 40 दिन में 2 बार लेता हूँ, 15 गोली ₹123", "bn-Beng-IN") == (False, "wrong language")

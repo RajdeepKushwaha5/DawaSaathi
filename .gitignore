@@ -35,3 +35,5 @@ build/
 data/run4/train.*
 data/adapt4/adapted*
 data/extract_docs_v5/
+kaggle/reader-adapter-run4/*.safetensors
+data/lang/*_adapted.jsonl
