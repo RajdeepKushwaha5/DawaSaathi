@@ -37,3 +37,7 @@ data/adapt4/adapted*
 data/extract_docs_v5/
 kaggle/reader-adapter-run4/*.safetensors
 data/lang/*_adapted.jsonl
+
+artifacts/
+kaggle/reader-adapter-run*/adapter_model.safetensors
+data/run5/train.*
