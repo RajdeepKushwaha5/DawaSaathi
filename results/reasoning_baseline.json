@@ -1,0 +1,11 @@
+{
+ "question": "Does the untuned Qwen3.5-4B do better if it is allowed to think (reasoning mode) instead of being fine-tuned?",
+ "setup": "Same prompts, first 100 rows of each set, Kaggle T4, max_new_tokens 4096, greedy; only text after </think> is scored, through the same code checks",
+ "val300_clean": {"untuned_thinking": {"correct": 11, "asked": 89, "wrong": 0}, "untuned_no_thinking": {"correct": 80, "asked": 14, "wrong": 6}, "run4": {"correct": 96, "asked": 4, "wrong": 0},
+                  "hit_4096_token_limit": 88, "finished_rows": {"n": 12, "correct": 11, "asked": 1}},
+ "val_photo_b_v5": {"untuned_thinking": {"correct": 2, "asked": 97, "wrong": 1}, "run3": {"correct": 86, "asked": 11, "wrong": 3}, "run4": {"correct": 85, "asked": 13, "wrong": 2},
+                    "hit_4096_token_limit": 95},
+ "real_rx_16": {"untuned_thinking": {"correct": 0, "asked": 16, "wrong": 0, "medicines_found": "0/46"}, "run4": {"correct": 0, "asked": 15, "wrong": 1, "medicines_found": "22/46"}},
+ "cost": "about 550 s per batch of 8 on a T4 (~69 s per message) and 4096 output tokens; run 4 writes ~240 characters (~80 tokens) of JSON",
+ "conclusion": "Reasoning is not a substitute for fine-tuning here: it rarely finishes within 4k tokens, and when it does not, the code safely asks instead of guessing. When it finishes it is accurate (11/12 on clean), but it is ~50x more tokens per bill."
+}

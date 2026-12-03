@@ -262,8 +262,25 @@ def run(items: list[dict], catalog: Catalog | None = None, source: str | None = 
     if not facts:
         return Result("कोई दवा नहीं मिली। बिल या पर्चे की साफ़ फ़ोटो भेजें, या दवा का नाम लिखें।", facts,
                       ("कोई दवा नहीं मिली",))
-    asks = tuple(q for q in map(confirmation, facts) if q)
+    asks = tuple(q for q in map(confirmation, facts) if q) + sos_questions(items, source)
     return Result(answer([to_line(f, catalog) for f in facts]), facts, asks)
+
+
+SOS = re.compile(r"\bS\.?O\.?S\b|as needed|if needed|when required", re.IGNORECASE)
+
+
+def sos_questions(items: list[dict], source: str | None) -> tuple[str, ...]:
+    """An 'as needed' (SOS) medicine has no fixed dose, so the monthly saving depends on how often the
+    user takes it: ask instead of assuming once a day."""
+    if not source:
+        return ()
+    asks = []
+    for item in items:
+        key = fold(item["brand"])
+        line = next((ln for ln in source.splitlines() if key and key in fold(ln)), "")
+        if item["doses_per_day"] is None and SOS.search(line):
+            asks.append(f"{item['brand']}: पर्चे पर 'SOS' (ज़रूरत पड़ने पर) लिखा है — आप इसे दिन में कितनी बार लेते हैं?")
+    return tuple(asks)
 
 
 def run_raw(raw: str, catalog: Catalog | None = None, source: str | None = None) -> Result:

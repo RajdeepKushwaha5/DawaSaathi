@@ -142,3 +142,9 @@ def test_unknown_name_with_no_dose_price_or_quantity_is_asked_not_reported():   
 
 def test_unknown_brand_with_a_dose_is_still_reported_as_not_in_data():
     assert run([item("Zylotab 40", dose=1)]).certain
+
+
+def test_sos_medicine_without_a_fixed_dose_asks_how_often():
+    rx = "Dr. R. Sharma MBBS\nDolo 650  SOS / TDS"
+    result = run([item("Dolo 650")], source=rx)
+    assert not result.certain and "SOS" in result.confirmations[-1]
