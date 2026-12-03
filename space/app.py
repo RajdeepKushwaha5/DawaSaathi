@@ -17,6 +17,7 @@ from pathlib import Path
 import gradio as gr
 
 import reader
+from dawasaathi.card_i18n import NAMES, REVIEWED, answer_in
 from dawasaathi.engine import load_catalog
 from dawasaathi.ocr import file_text
 from dawasaathi.pipeline import ExtractionError, Result, parse_extraction, run, to_line
@@ -81,13 +82,24 @@ def why(result: Result) -> str:
     return "\n\n".join(parts) or "No medicine read."
 
 
-def render(result: Result) -> tuple[str, str]:
-    card = f"```\n{result.text}\n```"                     # the template already ends with the safety line
+LANGUAGES = [(name if code in REVIEWED else f"{name} (machine-translated)", code) for code, name in NAMES.items()]
+
+
+def card_text(result: Result, lang: str) -> str:
+    """Same facts, same numbers: only the fixed sentences around them change with the language."""
+    if lang == "hi" or not result.facts:
+        return result.text
+    catalog = load_catalog()
+    return answer_in([to_line(f, catalog) for f in result.facts], lang)
+
+
+def render(result: Result, lang: str = "hi") -> tuple[str, str]:
+    card = f"```\n{card_text(result, lang)}\n```"         # the template already ends with the safety line
     questions = "" if result.certain else "### 🙋 कृपया पुष्टि करें\n" + "\n".join(f"- {q}" for q in result.confirmations)
     return card, questions
 
 
-def check(upload, text: str):
+def check(upload, text: str, lang: str = "hi"):
     source = file_text(upload) if upload else ""
     source = "\n".join(x for x in (source, (text or "").strip()) if x)
     if not source:
@@ -98,17 +110,25 @@ def check(upload, text: str):
     except ExtractionError:
         items = []
     result = run(items, source=source) if items else run([])
-    card, questions = render(result)
+    card, questions = render(result, lang)
     details = f"{why(result)}\n\n---\n**Text the reader saw** ({'photo/PDF → OCR' if upload else 'typed'}):\n```\n{source}\n```\n" \
               f"**Model output** ({seconds:.1f}s on CPU):\n```json\n{raw.strip()}\n```"
     return card, questions, table(items), details, source, json.dumps(items, ensure_ascii=False)
 
 
-def recompute(rows, source: str):
+def relabel(items_json: str, source: str, lang: str):
+    """Language changed: the same facts and checks, re-rendered without a new model call."""
+    items = json.loads(items_json) if items_json else []
+    if not items:
+        return gr.update(), gr.update()
+    return render(run(items, source=source or None), lang)
+
+
+def recompute(rows, source: str, lang: str = "hi"):
     """The user corrected the facts: code recomputes the card. Their edits are taken as stated."""
     items = items_from(rows)
     result = run(items)
-    card, questions = render(result)
+    card, questions = render(result, lang)
     return card, questions, why(result)
 
 
@@ -124,6 +144,7 @@ with gr.Blocks(title="DawaSaathi · दवा साथी") as demo:
             upload = gr.File(label="बिल / पर्चा (photo or PDF)", file_types=["image", ".pdf"], type="filepath")
             text = gr.Textbox(label="या यहाँ लिखें / or type", lines=4,
                               placeholder="e.g. Telma 40 subah ek, patta 15 goli ka 123 rupay")
+            lang = gr.Dropdown(LANGUAGES, value="hi", label="कार्ड की भाषा · Card language")
             go = gr.Button("जाँचें · Check", variant="primary")
             gr.Markdown("The reader runs on this Space's free CPU: a new bill takes about a minute. "
                         "The examples below are pre-computed and open instantly.")
@@ -143,8 +164,9 @@ with gr.Blocks(title="DawaSaathi · दवा साथी") as demo:
     gr.Examples([[None, t] for t in EXAMPLE_TEXTS] + [[f, ""] for f in EXAMPLE_FILES], inputs=[upload, text],
                 outputs=outputs, fn=check, cache_examples=True,
                 label="Examples: voice notes, a prescription, an overcharged bill, and held-out bill photos")
-    go.click(check, [upload, text], outputs)
-    again.click(recompute, [facts, source_state], [card, questions, details])
+    go.click(check, [upload, text, lang], outputs)
+    again.click(recompute, [facts, source_state, lang], [card, questions, details])
+    lang.change(relabel, [items_state, source_state, lang], [card, questions])
 
 if __name__ == "__main__":
     reader.start()
