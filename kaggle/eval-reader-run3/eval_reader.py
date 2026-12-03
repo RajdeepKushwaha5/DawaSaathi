@@ -25,8 +25,11 @@ INPUTS = sorted(glob.glob("/kaggle/input/**/*.jsonl", recursive=True))
 SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_noisy",
         "val300_fewshot_inputs.jsonl": "val300_fewshot", "val_photo_inputs.jsonl": "val_photo",
         "val_pdf_inputs.jsonl": "val_pdf", "challenge_inputs.jsonl": "challenge",
-        "val_photo_b_inputs.jsonl": "val_photo_b"}
-WANT = {"base": {"val_photo_b"}, "finetuned": {"val_photo_b"}, "run3": {"val_photo_b"}}   # fresh photos only
+        "val_photo_b_inputs.jsonl": "val_photo_b",
+        "val_photo_v5_inputs.jsonl": "val_photo_v5", "val_photo_b_v5_inputs.jsonl": "val_photo_b_v5",
+        "real_rx_inputs.jsonl": "real_rx", "val_rx2_clean_inputs.jsonl": "val_rx2_clean", "val_rx2_photo_inputs.jsonl": "val_rx2_photo"}
+WANT = {"base": {'real_rx', 'val_rx2_clean', 'val_rx2_photo'}, "finetuned": {'real_rx', 'val_rx2_clean', 'val_rx2_photo'}, "run3": {'real_rx', 'val_rx2_clean', 'val_rx2_photo'},
+        "run4": {'challenge', 'real_rx', 'val300', 'val300_noisy', 'val_pdf', 'val_photo_b_v5', 'val_photo_v5', 'val_rx2_clean', 'val_rx2_photo'}}   # each model runs only what it still needs
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
 model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
@@ -39,7 +42,7 @@ if adapters:
     loaded = sum(float(p.abs().sum()) for n, p in model.named_parameters() if "lora_B" in n)
     print("sum |lora_B| (0 means weights did not load):", loaded, flush=True)
     assert lora_layers > 0 and loaded > 0, "adapter did not attach"
-    TAG = TAG or ("run3" if "run3" in adapters[0] else "finetuned")
+    TAG = TAG or next((t for t in ("run4", "run3") if t in adapters[0]), "finetuned")
 TAG = TAG or "base"
 model.eval()
 print("model:", MODEL_ID, "| adapter:", adapters[:1], "| tag:", TAG, "| inputs:", INPUTS, flush=True)

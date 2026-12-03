@@ -31,3 +31,7 @@ kaggle/reader-adapter/*.safetensors
 data/extract_docs/train.*
 models/run3_artifact.bin
 kaggle/reader-adapter-run3/*.safetensors
+build/
+data/run4/train.*
+data/adapt4/adapted*
+data/extract_docs_v5/

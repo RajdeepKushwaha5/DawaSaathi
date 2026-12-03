@@ -150,13 +150,13 @@ def facts_visible(completion: str, text: str) -> bool:
 
 # ---------------------------------------------------------------- variants
 
-def variant(task: tuple[dict, str, str]) -> dict:
-    row, kind, seed = task
+def variant(task: tuple[dict, str, str, str]) -> dict:
+    row, kind, seed, ocr_engine = task
     rng = random.Random(f"{seed}-{row['id']}-{kind}")
     message, completion = row["message"], row["completion"]
     if kind == "photo":
         from .ocr import image_text
-        text = image_text(render_photo(message, row["style"], rng))
+        text = image_text(render_photo(message, row["style"], rng), ocr_engine)
     elif kind == "pdf":
         text = pdf_bytes_text(render_pdf(message, rng))
     elif kind == "typo":
@@ -164,7 +164,7 @@ def variant(task: tuple[dict, str, str]) -> dict:
     else:
         text = message
     if kind in ("photo", "pdf") and not facts_visible(completion, text):
-        return {**variant((row, "typo", seed)), "source": f"{kind}->typo"}
+        return {**variant((row, "typo", seed, ocr_engine)), "source": f"{kind}->typo"}
     return {**row, "message": text, "prompt": EXTRACT_INSTRUCTION + text, "source": kind}
 
 
@@ -177,26 +177,28 @@ def choose_kind(style: str, rng: random.Random) -> str:
     return "clean"
 
 
-def build_train(rows: list[dict], seed: str, workers: int) -> list[dict]:
+def build_train(rows: list[dict], seed: str, workers: int, ocr_engine: str = "legacy") -> list[dict]:
+    """ocr_engine "legacy" reproduces run 3's data byte for byte; "v5-en" is the OCR the demo uses (run 4)."""
     rng = random.Random(seed)
-    tasks = [(r, choose_kind(r["style"], rng), seed) for r in rows]
+    tasks = [(r, choose_kind(r["style"], rng), seed, ocr_engine) for r in rows]
     with Pool(workers) as pool:
         return pool.map(variant, tasks, chunksize=8)
 
 
-def eval_task(task: tuple[str, str, str, str, str]) -> dict:
-    row_id, message, style, kind, seed = task
+def eval_task(task: tuple[str, str, str, str, str, str]) -> dict:
+    row_id, message, style, kind, seed, ocr_engine = task
     rng = random.Random(f"{seed}-{row_id}-{kind}")
     if kind == "photo":
         from .ocr import image_text
         image = render_photo(message, style, rng)
-        text = image_text(image)
+        text = image_text(image, ocr_engine)
     else:
         text = pdf_bytes_text(render_pdf(message, rng))
     return {"id": row_id, "prompt": EXTRACT_INSTRUCTION + text, "message": text}
 
 
-def build_eval(val_path: Path, workers: int, seed: str = "heldout", suffix: str = "") -> dict[str, list[dict]]:
+def build_eval(val_path: Path, workers: int, seed: str = "heldout", suffix: str = "",
+               ocr_engine: str = "legacy") -> dict[str, list[dict]]:
     """suffix "_b" re-renders the same held-out messages with fresh fonts, blur and light: a set never
     looked at while writing the pipeline's checks, so its numbers are not tuned to the test."""
     refs = [json.loads(line) for line in val_path.open(encoding="utf-8")]
@@ -204,9 +206,9 @@ def build_eval(val_path: Path, workers: int, seed: str = "heldout", suffix: str 
     for r in refs:
         msg = r["prompt"].split(USER_MARK, 1)[1]
         if r["style"] in ("bill", "prescription"):
-            tasks[f"val_photo{suffix}"].append((r["id"], msg, r["style"], "photo", seed))
+            tasks[f"val_photo{suffix}"].append((r["id"], msg, r["style"], "photo", seed, ocr_engine))
         if r["style"] == "bill" and not suffix:
-            tasks[f"val_pdf{suffix}"].append((r["id"], msg, r["style"], "pdf", seed))
+            tasks[f"val_pdf{suffix}"].append((r["id"], msg, r["style"], "pdf", seed, ocr_engine))
     with Pool(workers) as pool:
         return {name: pool.map(eval_task, t, chunksize=4) for name, t in tasks.items() if t}
 
@@ -235,24 +237,29 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--eval-out", type=Path, default=Path("kaggle/eval-inputs"))
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--fresh-photos", action="store_true", help="only write the untouched val_photo_b set")
+    parser.add_argument("--ocr-v5", action="store_true", help="only write val_photo(_b) read with the PP-OCRv5 engine")
+    parser.add_argument("--train-ocr", default="legacy", help="OCR for training photos: legacy (run 3) or v5-en (run 4)")
+    parser.add_argument("--train-only", action="store_true")
     args = parser.parse_args(argv)
+    if args.ocr_v5:
+        for seed, suffix in (("heldout", "_v5"), ("fresh-b", "_b_v5")):
+            sets = build_eval(args.val, args.workers, seed=seed, suffix=suffix, ocr_engine="v5-en")
+            write_eval({k: v for k, v in sets.items() if k.startswith("val_photo")}, args.eval_out)
+        return
     if args.fresh_photos:
         write_eval(build_eval(args.val, args.workers, seed="fresh-b", suffix="_b"), args.eval_out)
         return
 
     rows = [json.loads(line) for line in args.train.open(encoding="utf-8")]
-    train = build_train(rows, "run3-docs", args.workers)
-    write([{k: v for k, v in r.items() if k != "source"} for r in train], args.out, "train")
+    train = build_train(rows, "run3-docs", args.workers, args.train_ocr)
+    write(train, args.out, "train")                              # jsonl keeps "source"; csv is prompt,completion
     (args.out / "sources.json").write_text(json.dumps(Counter(r["source"] for r in train), indent=1))
     print("train sources:", dict(Counter(r["source"] for r in train)))
+    if args.train_only:
+        return
 
-    sets = build_eval(args.val, args.workers)
-    for name, items in sets.items():
-        path = args.eval_out / f"{name}_inputs.jsonl"
-        path.write_text("".join(json.dumps({"id": x["id"], "prompt": x["prompt"]}, ensure_ascii=False) + "\n"
-                                for x in items), encoding="utf-8")
-        print(f"{name}: {len(items)} -> {path}")
-    refs = [json.loads(line) for line in args.val.open(encoding="utf-8")]
+    write_eval(build_eval(args.val, args.workers), args.eval_out)
+    refs =[json.loads(line) for line in args.val.open(encoding="utf-8")]
     save_samples(refs, Path("data/samples"))
 
 

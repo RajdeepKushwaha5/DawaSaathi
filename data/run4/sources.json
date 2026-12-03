@@ -1,0 +1,13 @@
+{
+ "photo": 658,
+ "photo->typo": 21,
+ "typo": 734,
+ "clean": 1458,
+ "pdf": 129,
+ "rx2:clean": 258,
+ "rx2:photo": 396,
+ "rx2:photo->typo": 27,
+ "rx2:typo": 119,
+ "adaptive:rephrase": 914,
+ "adaptive:localize-hi": 90
+}

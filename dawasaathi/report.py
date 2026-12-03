@@ -26,7 +26,8 @@ def outcome(ref: dict, text: str, asked: bool) -> str:
 
 
 INPUTS = Path("kaggle/eval-inputs")
-SET_INPUTS = {"val300_noisy": "val300_noisy_inputs.jsonl", "val300_fewshot": "val300_inputs.jsonl",
+SET_INPUTS = {"val_photo_b_v5": "val_photo_b_v5_inputs.jsonl", "val_photo_v5": "val_photo_v5_inputs.jsonl",
+              "val300_noisy": "val300_noisy_inputs.jsonl", "val300_fewshot": "val300_inputs.jsonl",
               "val300": "val300_inputs.jsonl", "val_photo_b": "val_photo_b_inputs.jsonl",
               "val_photo": "val_photo_inputs.jsonl", "val_pdf": "val_pdf_inputs.jsonl",
               "challenge": "challenge_inputs.jsonl"}
@@ -79,29 +80,32 @@ def summarize(refs: dict, outs: dict[str, str], seed: int = 0) -> dict:
     return summary
 
 
+VAL, CHALLENGE = "data/val.jsonl", "data/challenge.jsonl"
 SYSTEMS = [  # (label, reference file, prediction file, mode)
-    ("Gemma-4-31B end-to-end (base)", "data/val.jsonl", "preds/base_gemma4_31b.jsonl", "e2e"),
-    ("Gemma-4-31B reader + engine (base)", "data/val.jsonl", "preds/neuro_base_val.jsonl", "neuro"),
-    ("Qwen3.5-4B reader + engine (base, zero-shot)", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300.jsonl", "neuro"),
-    ("Qwen3.5-4B reader + engine (base, 4-shot prompt)", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300_fewshot.jsonl", "neuro"),
-    ("Qwen3.5-4B reader + engine (FINE-TUNED)", "data/val.jsonl", "preds/dawasaathi-reader-eval-v2/finetuned_val300.jsonl", "neuro"),
-    ("NOISY: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/dawasaathi-reader-eval-base-v2/base_val300_noisy.jsonl", "neuro"),
-    ("NOISY: Qwen3.5-4B FINE-TUNED", "data/val.jsonl", "preds/dawasaathi-reader-eval-v2/finetuned_val300_noisy.jsonl", "neuro"),
-    ("Qwen3.5-4B reader + engine (RUN 3, docs-trained)", "data/val.jsonl", "preds/run3/run3_val300.jsonl", "neuro"),
-    ("NOISY: Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val300_noisy.jsonl", "neuro"),
-    ("PHOTO->OCR: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_photo.jsonl", "neuro"),
-    ("PHOTO->OCR: Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_photo.jsonl", "neuro"),
-    ("PHOTO->OCR: Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_photo.jsonl", "neuro"),
-    ("FRESH PHOTO (untouched): Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_photo_b.jsonl", "neuro"),
-    ("FRESH PHOTO (untouched): Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_photo_b.jsonl", "neuro"),
-    ("FRESH PHOTO (untouched): Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_photo_b.jsonl", "neuro"),
-    ("PDF: Qwen3.5-4B base zero-shot", "data/val.jsonl", "preds/docs-base/base_val_pdf.jsonl", "neuro"),
-    ("PDF: Qwen3.5-4B run 2", "data/val.jsonl", "preds/docs-run2/finetuned_val_pdf.jsonl", "neuro"),
-    ("PDF: Qwen3.5-4B RUN 3", "data/val.jsonl", "preds/run3/run3_val_pdf.jsonl", "neuro"),
-    ("CHALLENGE: Qwen3.5-4B RUN 3", "data/challenge.jsonl", "preds/run3/run3_challenge.jsonl", "neuro"),
-    ("CHALLENGE: Gemma-4-31B end-to-end (base)", "data/challenge.jsonl", "preds/base_gemma4_31b_challenge.jsonl", "e2e"),
-    ("CHALLENGE: Qwen3.5-4B base zero-shot", "data/challenge.jsonl", "preds/kaggle_base/base_challenge.jsonl", "neuro"),
-    ("CHALLENGE: Qwen3.5-4B FINE-TUNED", "data/challenge.jsonl", "preds/kaggle_ft/finetuned_challenge.jsonl", "neuro"),
+    ("Gemma-4-31B end-to-end (base)", VAL, "preds/base_gemma4_31b.jsonl", "e2e"),
+    ("Gemma-4-31B reader + engine (base)", VAL, "preds/neuro_base_val.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (base, zero-shot)", VAL, "preds/dawasaathi-reader-eval-base-v2/base_val300.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (base, 4-shot prompt)", VAL, "preds/dawasaathi-reader-eval-base-v2/base_val300_fewshot.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (FINE-TUNED)", VAL, "preds/dawasaathi-reader-eval-v2/finetuned_val300.jsonl", "neuro"),
+    ("NOISY: Qwen3.5-4B base zero-shot", VAL, "preds/dawasaathi-reader-eval-base-v2/base_val300_noisy.jsonl", "neuro"),
+    ("NOISY: Qwen3.5-4B FINE-TUNED", VAL, "preds/dawasaathi-reader-eval-v2/finetuned_val300_noisy.jsonl", "neuro"),
+    ("Qwen3.5-4B reader + engine (RUN 3, docs-trained)", VAL, "preds/run3/run3_val300.jsonl", "neuro"),
+    ("NOISY: Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val300_noisy.jsonl", "neuro"),
+    ("PHOTO->OCR: Qwen3.5-4B base zero-shot", VAL, "preds/docs-base/base_val_photo.jsonl", "neuro"),
+    ("PHOTO->OCR: Qwen3.5-4B run 2", VAL, "preds/docs-run2/finetuned_val_photo.jsonl", "neuro"),
+    ("PHOTO->OCR: Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val_photo.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B base zero-shot", VAL, "preds/docs-base/base_val_photo_b.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B run 2", VAL, "preds/docs-run2/finetuned_val_photo_b.jsonl", "neuro"),
+    ("FRESH PHOTO (untouched): Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val_photo_b.jsonl", "neuro"),
+    ("PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val_photo_v5.jsonl", "neuro"),
+    ("FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val_photo_b_v5.jsonl", "neuro"),
+    ("PDF: Qwen3.5-4B base zero-shot", VAL, "preds/docs-base/base_val_pdf.jsonl", "neuro"),
+    ("PDF: Qwen3.5-4B run 2", VAL, "preds/docs-run2/finetuned_val_pdf.jsonl", "neuro"),
+    ("PDF: Qwen3.5-4B RUN 3", VAL, "preds/run3/run3_val_pdf.jsonl", "neuro"),
+    ("CHALLENGE: Qwen3.5-4B RUN 3", CHALLENGE, "preds/run3/run3_challenge.jsonl", "neuro"),
+    ("CHALLENGE: Gemma-4-31B end-to-end (base)", CHALLENGE, "preds/base_gemma4_31b_challenge.jsonl", "e2e"),
+    ("CHALLENGE: Qwen3.5-4B base zero-shot", CHALLENGE, "preds/kaggle_base/base_challenge.jsonl", "neuro"),
+    ("CHALLENGE: Qwen3.5-4B FINE-TUNED", CHALLENGE, "preds/kaggle_ft/finetuned_challenge.jsonl", "neuro"),
 ]
 
 

@@ -128,3 +128,17 @@ def test_ocr_lookalike_brand_resolves_to_catalogue():          # OCR read "Apin"
 def test_dose_code_on_the_line_is_read_by_code_not_model():    # model said 2, the slip says 1-1-1
     rx = "Prescription:\nTabSilowel-D1-1-1x30days"
     assert run([item("Silowel-D", dose=2)], source=rx).facts[0].doses_per_day == 3
+
+
+def test_dose_code_with_long_dashes_and_on_the_next_line():
+    rx = "Rx\n- Cap Hepazon 40\n     0—0—1 x 10 days\nTab. Telma 40  1–0–1 x 5 days"
+    facts = run([item("Hepazon 40", dose=3), item("Telma 40", dose=1)], source=rx).facts
+    assert [f.doses_per_day for f in facts] == [1, 2]
+
+
+def test_unknown_name_with_no_dose_price_or_quantity_is_asked_not_reported():   # e.g. a letterhead read as a medicine
+    assert not run([item("Ultrasonac Gum Treatment")]).certain
+
+
+def test_unknown_brand_with_a_dose_is_still_reported_as_not_in_data():
+    assert run([item("Zylotab 40", dose=1)]).certain

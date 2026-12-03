@@ -1,0 +1,10 @@
+gradio>=5.0
+huggingface_hub
+rapidocr>=3.10
+onnxruntime
+opencv-python-headless
+pillow
+numpy
+pypdf
+pypdfium2
+indic_transliteration==2.3.83

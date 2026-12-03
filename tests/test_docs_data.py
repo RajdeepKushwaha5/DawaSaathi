@@ -47,3 +47,14 @@ def test_render_photo_is_deterministic_per_seed():
     a = render_photo("Dolvex 20 1x10 Rs.380.00", "bill", random.Random(3))
     b = render_photo("Dolvex 20 1x10 Rs.380.00", "bill", random.Random(3))
     assert a.tobytes() == b.tobytes()
+
+
+def tilted(x: float, y: float, w: float, slope: float, h: float = 20) -> list:
+    return [[x, y], [x + w, y + w * slope], [x + w, y + w * slope + h], [x, y + h]]
+
+
+def test_group_lines_keeps_pieces_of_a_tilted_line_together():   # 4 degree tilt: right half sits 21px lower
+    slope = 0.07
+    boxes = [(tilted(10, 0, 300, slope), "Tab Keydep 10mg 1-0-0"), (tilted(320, 22.4, 80, slope), "x 30 days"),
+             (tilted(10, 40, 300, slope), "Tab Dolo 650 1-1-1")]
+    assert group_lines(boxes) == "Tab Keydep 10mg 1-0-0 x 30 days\nTab Dolo 650 1-1-1"

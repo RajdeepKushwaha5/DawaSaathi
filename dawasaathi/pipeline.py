@@ -29,7 +29,7 @@ PRICE_SANITY = (0.2, 5.0)      # paid / listed per unit outside this band = prob
 OVERCHARGE_ROOM = 3.0          # ...unless still within 3x the legal NPPA maximum (a real overcharge, not a misread)
 MAX_ITEMS = 12
 OCR_FOLD = str.maketrans({"0": "o", "1": "l", "i": "l", "5": "s", "8": "b", "|": "l"})   # look-alikes OCR swaps
-DOSE_CODE = re.compile(r"([0-4])\s*-\s*([0-4])\s*-\s*([0-4])(?!\d)")                    # 1-0-1 = morning-noon-night
+DOSE_CODE = re.compile(r"([0-4])\s*[-–—]+\s*([0-4])\s*[-–—]+\s*([0-4])(?!\d)")          # 1-0-1 / 1—0—1 = morning-noon-night
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 DIGITS = re.compile(r"[\d.]+")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
@@ -173,11 +173,17 @@ def dose_code(brand_text: str, source: str | None) -> int | None:
     if not source:
         return None
     key = fold(brand_text)
-    for line in source.splitlines():
+    lines = source.splitlines()
+    for k, line in enumerate(lines):
+        if not key or key not in fold(line):
+            continue
         codes = DOSE_CODE.findall(line)
-        if key and key in fold(line) and len(codes) == 1:
-            total = sum(map(int, codes[0]))
-            return total or None
+        if not codes and k + 1 < len(lines):                 # dose written on its own line under the name
+            below = DOSE_CODE.search(lines[k + 1])
+            if below and len(lines[k + 1][:below.start()].strip()) <= 2:
+                codes = [below.groups()]
+        if len(codes) == 1:
+            return sum(map(int, codes[0])) or None
     return None
 
 
@@ -220,6 +226,8 @@ def to_fact(item: dict, is_grounded: bool = True) -> Fact:
     brand, brand_conf = resolve_brand(item["brand"])
     if not is_grounded:                      # model "repaired" a name the message does not print: ask
         brand_conf = min(brand_conf, CONFIRM)
+    if brand is None and all(item[k] is None for k in FIELDS if k != "brand"):
+        brand_conf = min(brand_conf, CONFIRM)  # unknown name with no dose, price or quantity: maybe not a medicine
     paid, source, price_conf, strips = unit_price(item, brand)
     doses = item["doses_per_day"]
     stated = doses is not None and doses in DOSE_HI
@@ -241,7 +249,7 @@ def confirmation(fact: Fact) -> str | None:
     if fact.brand_confidence < SURE and fact.brand is not None:
         return f"क्या आपकी दवा \"{fact.brand.name}\" है? (बिल पर लिखा: {fact.brand_text})"
     if fact.brand_confidence < SURE:
-        return f"\"{fact.brand_text}\" साफ़ नहीं पढ़ा गया। दवा का सही नाम लिखें।"
+        return f"क्या \"{fact.brand_text}\" कोई दवा है? साफ़ नहीं पढ़ा गया, सही नाम लिखें या हटा दें।"
     if fact.price_confidence < SURE:
         return f"{fact.brand.name if fact.brand else fact.brand_text}: कितनी गोलियाँ ली और कुल कितने रुपये दिए?"
     return None

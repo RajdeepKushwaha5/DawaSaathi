@@ -8,5 +8,9 @@
   "reader3k_adapt_dataset_id": "c319d174-ecf6-4186-b44e-3c06b0db25bb",
   "autoscientist_run2_reader4b": "dc9b006a-bd5c-4b59-aaf9-0c63e7cfb195",
   "reader_docs_dataset_id": "181cada8-c3e0-4393-b174-cb7df4a43f1c",
-  "autoscientist_run3_docs": "448e13b1-c9a0-4d63-b526-d2eaae4d6846"
+  "autoscientist_run3_docs": "448e13b1-c9a0-4d63-b526-d2eaae4d6846",
+  "run4_clean_dataset_id": "4e734c68-4b8c-4138-8088-b8f1718d4b7a",
+  "run4_adapt_run_id": "dataset-c9467337-8720-46f9-abad-2f324208fab0-1796287610856",
+  "run4_dataset_id": "ef59d7c5-bb76-4c30-8bf7-128c53e045da",
+  "autoscientist_run4": "05bc4ebb-2bfb-4086-8de3-b90d379ff3c9"
 }
