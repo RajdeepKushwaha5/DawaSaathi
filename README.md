@@ -54,21 +54,26 @@ Correct / asked / confidently wrong, in %. Held-out messages use brands never se
 | Realistic prescriptions, typed | 150 | 44.0 / 28.0 / 28.0 | **79.3 / 20.7 / 0.0** |
 | Realistic prescriptions, photos | 150 | 28.7 / 34.7 / 36.7 | **61.3 / 32.0 / 6.7** |
 | 10 more Indian languages ² | 1,351 | 72.0 / 20.7 / 7.3 | **78.7 / 20.1 / 1.2** |
-| Real handwritten prescriptions | 16 | 0 / 14 / 2 | **0 / 16 / 0** |
+| Real handwritten prescriptions ³ | 27 | 0 / 25 / 2 (17 of 73 medicines found) | 0 / 25 / 2 (**32 of 73** found) |
 
 ¹ The untuned photo runs used the older OCR engine; DawaSaathi uses PP-OCRv5.
 ² Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia and Urdu, localized by
 Adaptive Data and kept only if our verifier confirmed the same numbers and medicines. Most "asks" here are
 spelling confirmations of transliterated brand names; accepting the suggestion gives the correct card in
 173 of 272 cases ([results/lang_one_tap.json](results/lang_one_tap.json)).
+³ Counted per prescription; "correct" needs every medicine and dose right. Both systems ask on 25 of 27.
+The two confident answers say "not in our data" for an OCR-misread name (e.g. "Remdesinir") and miss the
+other medicines; they claim no saving ([results/real_rx27.json](results/real_rx27.json)).
 
 **Other findings**
 
 - **Thinking is not a substitute for fine-tuning.** The untuned model with reasoning on answered only 11 of
   100 clean messages within 4,096 tokens, at about 69 s each; DawaSaathi answers 96 of 100 in about 80
   tokens ([results/reasoning_baseline.json](results/reasoning_baseline.json)).
-- **Real handwriting is the hard case.** On 16 real handwritten Indian prescriptions the system never gives a
-  confident wrong answer, but it finds only 24 of 46 medicines, so it asks every time.
+- **Real handwriting is the hard case.** On 27 real handwritten Indian prescriptions, fine-tuning nearly
+  doubles the medicines found (17 → 32 of 73), but OCR still misses most handwriting, so the app asks on 25
+  of 27. We found no public set of real Indian pharmacy bills; every real Indian prescription we could find
+  and read is in this test.
 - **Run history.** Run 3 (documents), run 4 (+ realistic prescriptions, + Adaptive Data rephrasings) and
   run 5 (+ ten languages) are compared in [results/run4_vs_run5.txt](results/run4_vs_run5.txt). Run 4 cut
   confident errors on realistic prescriptions from 11.3% to 0%; run 5 matched run 4 and is the release.
@@ -90,7 +95,7 @@ spelling confirmations of transliterated brand names; accepting the suggestion g
   note, Hindi, typos), rendered as phone photos and PDFs, and read back with OCR, so the model learns from
   real OCR errors. Details and contamination checks are in the [dataset card](release/DATASET_CARD.md).
 - **Real prescriptions** for testing: the Kaggle *Handwritten Medical Prescriptions Collection*
-  (mehaksingal, MIT), hand-labelled in `data/real/`.
+  (mehaksingal, MIT): 27 Indian prescriptions hand-labelled in `data/real/`.
 
 ## Run it
 
