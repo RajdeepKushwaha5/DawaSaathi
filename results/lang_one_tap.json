@@ -1,0 +1,7 @@
+{
+ "question": "In the ten-language test, why does the app ask, and how many asks are one confirmation away from a correct card?",
+ "method": "For every asked message, if every question is a spelling suggestion ('Is your medicine <catalogue name>?'), accept all suggestions and recompute the card; score it against the reference.",
+ "run4": {"asked": 268, "spelling_then_correct": 177, "spelling_then_wrong": 33, "spelling_then_still_asks": 17, "other_questions": 41},
+ "run5": {"asked": 272, "spelling_then_correct": 173, "spelling_then_wrong": 30, "spelling_then_still_asks": 25, "other_questions": 44},
+ "reading": "Most asks come from brand names transliterated into Indian scripts (or respelled by Adaptive Data), which cannot be read back exactly. The code suggests the closest catalogue brand and asks. For run 5, 78.7% correct directly, about 91.5% after one confirmation; 30 suggestions would have been wrong, which is why the app asks instead of assuming."
+}

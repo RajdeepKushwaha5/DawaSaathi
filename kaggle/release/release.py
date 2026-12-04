@@ -22,7 +22,7 @@ MERGED = f"{OUT}/merged"
 LLAMA = f"{WORK}/llama.cpp"
 QUANTS = ("Q4_K_M",)
 EVAL_SETS = {"challenge_inputs.jsonl": ("challenge", 10), "val300_inputs.jsonl": ("val300", 60),
-             "val_photo_b_inputs.jsonl": ("val_photo_b", 60)}
+             "val_photo_b_v5_inputs.jsonl": ("val_photo_b_v5", 60)}
 
 
 def sh(cmd: str) -> None:
