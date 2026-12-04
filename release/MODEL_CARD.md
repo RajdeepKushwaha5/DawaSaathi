@@ -4,6 +4,16 @@ base_model: Qwen/Qwen3.5-4B
 language:
   - hi
   - en
+  - bn
+  - mr
+  - te
+  - ta
+  - gu
+  - kn
+  - ml
+  - pa
+  - or
+  - ur
 pipeline_tag: image-text-to-text
 library_name: transformers
 tags:
@@ -30,7 +40,7 @@ whether the exact same medicine is sold at a government **Jan Aushadhi** store, 
 month, and whether they were charged above the **NPPA legal ceiling price**.
 
 Fine-tuned from [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) with **Adaption AutoScientist**
-(LoRA r16, merged). A 2.7 GB [Q4_K_M GGUF](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF)
+(run 5: LoRA r16, merged). A 2.7 GB [Q4_K_M GGUF](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF)
 runs on a laptop CPU.
 
 ![Confidently wrong answers by system](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/headline.png)
@@ -64,24 +74,38 @@ brands never seen in training. 95% bootstrap confidence intervals.
 | **Clean text** (300) | Gemma-4-31B answering end-to-end (100 msgs) | 46.0% | 0% | **54.0%** [44–64] |
 | | Qwen3.5-4B untuned | 82.3% | 11.3% | **6.3%** [3.7–9.3] |
 | | Qwen3.5-4B + 4 worked examples in the prompt | 72.3% | 20.3% | **7.3%** [4.7–10.3] |
-| | **DawaSaathi reader (this model)** | **97.7%** [96–99] | 2.3% | **0.0%** [0–0] |
-| **Bill photos → OCR** (173, fresh renders never inspected during development) | Qwen3.5-4B untuned | 56.1% | 26.0% | **17.9%** [12.7–23.7] |
-| | DawaSaathi run 2 (clean text only) | 67.1% | 20.8% | **12.1%** [7.5–16.8] |
-| | **DawaSaathi reader (this model)** | **80.3%** [74.6–86.1] | 15.6% | **4.0%** [1.2–6.9] |
+| | Qwen3.5-4B untuned, reasoning on (first 100) | 11% | 89% | **0%** (88 of 100 never finished) |
+| | **DawaSaathi reader (this model)** | **95.7%** [93.3–97.7] | 4.3% | **0.0%** [0–0] |
+| **Bill photos → OCR** (173, fresh renders never inspected during development) | Qwen3.5-4B untuned ¹ | 56.1% | 26.0% | **17.9%** [12.7–23.7] |
+| | **DawaSaathi reader (this model)** | **85.0%** [79.8–90.2] | 11.6% | **3.5%** [1.2–6.4] |
+| **Realistic prescriptions** (150 typed / 150 photos: clinic headers, vitals, SOS, 1-0-1 codes) | Qwen3.5-4B untuned | 44.0% / 28.7% | 28.0% / 34.7% | **28.0% / 36.7%** |
+| | **DawaSaathi reader (this model)** | **79.3% / 61.3%** | 20.7% / 32.0% | **0.0% / 6.7%** |
 | **PDF invoices** (120) | Qwen3.5-4B untuned | 83.3% | 8.3% | **8.3%** |
-| | **DawaSaathi reader (this model)** | **98.3%** | 1.7% | **0.0%** |
+| | **DawaSaathi reader (this model)** | **96.7%** | 3.3% | **0.0%** |
 | **Typos and OCR noise** (300) | Qwen3.5-4B untuned | 61.7% | 30.3% | **8.0%** |
-| | **DawaSaathi reader (this model)** | **73.0%** | 26.7% | **0.3%** [0–1] |
+| | **DawaSaathi reader (this model)** | **72.0%** | 27.7% | **0.3%** [0–1] |
+| **Ten more Indian languages** (1,351; never in runs 1–4) | Qwen3.5-4B untuned | 72.0% | 20.7% | **7.3%** |
+| | **DawaSaathi reader (this model)** | **78.7%** | 20.1% | **1.2%** |
+| **Real handwritten prescriptions** (27, per prescription) | Qwen3.5-4B untuned | 0 | 25 | **2** (17 of 73 medicines found) |
+| | **DawaSaathi reader (this model)** | 0 | 25 | **2** (**32 of 73** found) |
 | **Real-world challenge** (10: real brands, GST bill, Rx shorthand, Devanagari voice) | Gemma-4-31B end-to-end | 70% | 0% | **30%** |
-| | **DawaSaathi reader (this model)** | **90%** | 10% | **0%** |
+| | **DawaSaathi reader (this model)** | **80%** | 20% | **0%** |
 
-- **Fine-tuning beat prompting.** Four worked examples in the prompt made the untuned model *worse* (72.3% vs 82.3%).
-- **Training on real document noise mattered.** On bill photos, run 3 cut confidently wrong answers from
-  12.1% to 4.0%. The code checks added a little: 8 → 7 of 173 photos.
-- **Quantisation is almost free.** The Q4_K_M GGUF gave the same outcome as the full model on 127 of 130
-  messages (identical on clean text and the challenge set; 2 more photo errors in 60).
-- Per-style results (bills, prescriptions, Hinglish, Hindi), the noisy and PDF slices, and every prediction
-  file are in the [GitHub repo](https://github.com/RajdeepKushwaha5/DawaSaathi) (`results/`, `preds/`).
+¹ The untuned photo run used the older OCR engine; this model is scored with PP-OCRv5, as deployed.
+
+- **Fine-tuning beat prompting and reasoning.** Four worked examples made the untuned model *worse* (72.3%
+  vs 82.3%), and with reasoning on it ran out of its 4,096-token budget on 88 of 100 clean messages
+  (about 69 s each on a T4; this model writes about 80 tokens).
+- **Realistic prescriptions were the biggest win.** Confidently wrong answers fell from 28.0% to 0% typed and
+  from 36.7% to 6.7% on photos.
+- **Ten languages without native data.** Fine-tuning on Hindi, Hinglish and English alone cut confident
+  errors in Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia and Urdu from 7.3%
+  to about 1%. Most remaining questions are spelling confirmations of transliterated brand names; accepting
+  the suggestion gives the right card in 173 of 272 cases.
+- **Quantisation is almost free.** The Q4_K_M GGUF gave the same outcome as the full model on 125 of 130
+  messages; the 5 differences are all "correct" becoming "asked", never a new confident error.
+- Per-style results and every prediction file are in the
+  [GitHub repo](https://github.com/RajdeepKushwaha5/DawaSaathi) (`results/`, `preds/`).
 
 ![Training curves](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/training_curves.png)
 
@@ -131,29 +155,32 @@ The LoRA adapter alone is in `lora/`.
 | | |
 |---|---|
 | Base | Qwen/Qwen3.5-4B (Apache-2.0) |
-| Method | Adaption **AutoScientist**, instruction tuning, LoRA r16 / α32 / dropout 0.05 on all linear layers, merged |
-| Schedule | 2 epochs, lr 2e-4, cosine to 10%, 3% warm-up, gradient clipping 1.0, batch 8; loss on the answer only |
-| Data | [dawasaathi-reader-data](https://huggingface.co/datasets/rajdeepsingh67/dawasaathi-reader-data): 3,000 messages: 1,458 clean, 548 phone-photo OCR, 129 PDF text layers, 865 typo/OCR-noise |
-| Final validation loss | 0.018 (no overfitting: see curves) |
+| Method | Adaption **AutoScientist**, instruction tuning, 3 iterations; it chose LoRA r16 / α32 / dropout 0.05 on all linear layers, merged |
+| Schedule | 3 epochs, lr 1e-4, cosine to 5%, 5% warm-up, gradient clipping 1.0, weight decay 0.01; loss on the answer only |
+| Data | 7,078 rows: run 3's 3,000 messages (clean, phone-photo OCR, PDF text, typos), 800 realistic prescriptions, 1,004 Adaptive Data rephrasings that passed our fact verifier, and 2,274 verified rows localized into 10 Indian languages |
+| Validation loss | 0.031 → 0.019 over training |
 
-**Three runs, all disclosed:**
+**Five runs, all disclosed:**
 1. Run 1 trained Gemma-4-31B to write the whole Hindi answer. The AI-judge win rate was 0.41 and it was confidently wrong too often, so we split the task into reader + code.
-2. Run 2 trained Qwen3.5-4B as a reader on clean text (AI-judge win rate 0.83).
-3. Run 3 (this model) used the same messages plus real OCR output from rendered bill photos and PDFs (win rate 0.79 on its harder held-out set; better on every photo metric above).
+2. Run 2 trained Qwen3.5-4B as a reader on clean text (win rate 0.83).
+3. Run 3 added real OCR output from rendered bill photos and PDFs.
+4. Run 4 added realistic prescriptions and verified Adaptive Data rephrasings: confident errors on realistic prescriptions fell from 11.3% (run 3) to 0%.
+5. Run 5 (this model) added the ten-language rows. It matches run 4 within the margin of error on every test and makes slightly fewer confident errors, so it is the release.
 
-**Adaption tools.** AutoScientist trained all three runs. **Adaptive Data** checked run 2's data: the
-original pairs came back 3,000/3,000 identical (no duplicates or defects), but its enhanced completions changed a fact
-in 29% of rows, so we trained on the originals; see the dataset card. **Visualize** was used to explore the
-dataset and the runs (screenshots in the repo).
+**Adaption tools.** AutoScientist trained every run and chose the hyperparameters. **Adaptive Data**
+rephrased and localized the training messages; in our audit it changed a fact in about half of rephrased
+rows and sometimes mixed scripts, so every row passes our verifier (same numbers, same medicines, right
+script) and labels always come from our own facts. **Visualize** was used to explore the training data
+(notes and screenshots in the repo).
 
 ## Limitations and safety
 
 - **Information, not medical advice.** The app always tells the user to ask a doctor or pharmacist before
   changing a medicine, and it only ever suggests an *exact* generic (same salt, strength, form and release).
 - Photo accuracy is limited by OCR: when OCR drops a line, the app shows what it read and lets the user add
-  the missing medicine. About 1 photo in 6 ends in a question rather than an answer.
+  the missing medicine. About 1 bill photo in 9 ends in a question rather than an answer.
 - The training messages are synthetic (real brands, compositions and official prices; generated purchases).
-  Handwriting was simulated with handwriting fonts, not real doctors' handwriting.
+  Handwriting was simulated with handwriting fonts; on 27 real handwritten prescriptions the app asks on 25.
 - NPPA ceiling prices are revised every April; the engine uses the 2022 compendium with GST.
 - The model reads Devanagari voice notes but brand names come back in English letters, as the engine needs.
 
