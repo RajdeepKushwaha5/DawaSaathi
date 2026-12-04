@@ -24,6 +24,18 @@
 | CHALLENGE: Gemma-4-31B end-to-end (base) | 10 | 70.0 [40.0–100.0] | 0.0 | **30.0** [0.0–60.0] |
 | CHALLENGE: Qwen3.5-4B base zero-shot | 10 | 70.0 [40.0–100.0] | 30.0 | **0.0** [0.0–0.0] |
 | CHALLENGE: Qwen3.5-4B FINE-TUNED | 10 | 100.0 [100.0–100.0] | 0.0 | **0.0** [0.0–0.0] |
+| Qwen3.5-4B RUN 4 | 300 | 95.7 [93.0–98.0] | 4.0 | **0.3** [0.0–1.0] |
+| NOISY: Qwen3.5-4B RUN 4 | 300 | 71.0 [65.7–75.7] | 28.3 | **0.7** [0.0–1.7] |
+| PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 4 | 173 | 83.8 [78.0–89.0] | 14.5 | **1.7** [0.0–4.0] |
+| FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 4 | 173 | 85.0 [79.8–90.2] | 11.6 | **3.5** [1.2–6.4] |
+| PDF: Qwen3.5-4B RUN 4 | 120 | 97.5 [94.2–100.0] | 2.5 | **0.0** [0.0–0.0] |
+| CHALLENGE: Qwen3.5-4B RUN 4 | 10 | 80.0 [50.0–100.0] | 20.0 | **0.0** [0.0–0.0] |
+| Qwen3.5-4B RUN 5 | 300 | 95.7 [93.3–97.7] | 4.3 | **0.0** [0.0–0.0] |
+| NOISY: Qwen3.5-4B RUN 5 | 300 | 72.0 [66.7–76.7] | 27.7 | **0.3** [0.0–1.0] |
+| PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5 | 173 | 83.8 [78.0–89.0] | 14.5 | **1.7** [0.0–4.0] |
+| FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5 | 173 | 85.0 [79.8–90.2] | 11.6 | **3.5** [1.2–6.4] |
+| PDF: Qwen3.5-4B RUN 5 | 120 | 96.7 [93.3–99.2] | 3.3 | **0.0** [0.0–0.0] |
+| CHALLENGE: Qwen3.5-4B RUN 5 | 10 | 80.0 [50.0–100.0] | 20.0 | **0.0** [0.0–0.0] |
 
 Per style (correct / asked / wrong %):
 
@@ -51,3 +63,15 @@ Per style (correct / asked / wrong %):
 - CHALLENGE: Gemma-4-31B end-to-end (base): antibiotic-bill (n=1): 0/0/100; bill-gst (n=1): 100/0/0; bill-overcharge (n=1): 0/0/100; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 0/0/100; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0
 - CHALLENGE: Qwen3.5-4B base zero-shot: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 0/100/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 0/100/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 100/0/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 0/100/0
 - CHALLENGE: Qwen3.5-4B FINE-TUNED: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 100/0/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 100/0/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0
+- Qwen3.5-4B RUN 4: bill (n=120): 96/4/0; hindi (n=55): 94/4/2; hinglish (n=72): 96/4/0; prescription (n=53): 96/4/0
+- NOISY: Qwen3.5-4B RUN 4: bill (n=120): 71/29/0; hindi (n=55): 71/26/4; hinglish (n=72): 75/25/0; prescription (n=53): 66/34/0
+- PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 4: bill (n=120): 87/12/1; prescription (n=53): 77/19/4
+- FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 4: bill (n=120): 86/12/2; prescription (n=53): 83/9/8
+- PDF: Qwen3.5-4B RUN 4: bill (n=120): 98/2/0
+- CHALLENGE: Qwen3.5-4B RUN 4: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 0/100/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 0/100/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0
+- Qwen3.5-4B RUN 5: bill (n=120): 97/3/0; hindi (n=55): 93/7/0; hinglish (n=72): 93/7/0; prescription (n=53): 100/0/0
+- NOISY: Qwen3.5-4B RUN 5: bill (n=120): 73/27/0; hindi (n=55): 71/27/2; hinglish (n=72): 71/29/0; prescription (n=53): 72/28/0
+- PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5: bill (n=120): 87/12/2; prescription (n=53): 77/21/2
+- FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5: bill (n=120): 88/11/2; prescription (n=53): 79/13/8
+- PDF: Qwen3.5-4B RUN 5: bill (n=120): 97/3/0
+- CHALLENGE: Qwen3.5-4B RUN 5: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 0/100/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 0/100/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0

@@ -19,20 +19,20 @@ import matplotlib.pyplot as plt  # noqa: E402
 TRAIN, EVAL = "#257de0", "#f47230"          # categorical slots 1-2 (validated pair)
 BAR = "#257de0"
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-RUNS = {"Run 2 (clean text)": "models/run2/adapter/trainer_state.json",
-        "Run 3 (clean + photo/PDF OCR + typos)": "models/run3/trainer_state.json"}
+RUNS = {"Run 3 (clean + photo/PDF OCR + typos)": "models/run3/trainer_state.json",
+        "Run 5, final (+ prescriptions, rephrasings, 10 languages)": "results/run5/trainer_state.json"}
 HEADLINE = {
     "Clean text (300 held-out)": [
         ("Gemma-4-31B, end-to-end", "Gemma-4-31B end-to-end (base)"),
         ("Qwen3.5-4B, untuned", "Qwen3.5-4B reader + engine (base, zero-shot)"),
         ("Qwen3.5-4B, 4-shot prompt", "Qwen3.5-4B reader + engine (base, 4-shot prompt)"),
-        ("DawaSaathi run 2", "Qwen3.5-4B reader + engine (FINE-TUNED)"),
-        ("DawaSaathi run 3 (final)", "Qwen3.5-4B reader + engine (RUN 3, docs-trained)"),
+        ("DawaSaathi run 3", "Qwen3.5-4B reader + engine (RUN 3, docs-trained)"),
+        ("DawaSaathi run 5 (final)", "Qwen3.5-4B RUN 5"),
     ],
-    "Bill photos via OCR (173 fresh, never inspected)": [
-        ("Qwen3.5-4B, untuned", "FRESH PHOTO (untouched): Qwen3.5-4B base zero-shot"),
-        ("DawaSaathi run 2", "FRESH PHOTO (untouched): Qwen3.5-4B run 2"),
-        ("DawaSaathi run 3 (final)", "FRESH PHOTO (untouched): Qwen3.5-4B RUN 3"),
+    "Bill photos via OCR (173 fresh renders)": [
+        ("Qwen3.5-4B, untuned *", "FRESH PHOTO (untouched): Qwen3.5-4B base zero-shot"),
+        ("DawaSaathi run 3", "FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 3"),
+        ("DawaSaathi run 5 (final)", "FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5"),
     ],
 }
 
@@ -61,7 +61,7 @@ def training_curves(out: Path) -> None:
         style(ax)
     axes[0].set_ylabel("loss", color=MUTED, fontsize=9)
     axes[0].legend(frameon=False, fontsize=9, labelcolor=INK)
-    fig.suptitle("Validation loss keeps falling with training loss: no overfitting (2 epochs, LoRA r16)",
+    fig.suptitle("Validation loss keeps falling with training loss: no overfitting",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)
@@ -83,7 +83,7 @@ def headline(results: dict, out: Path) -> None:
         ax.set_title(title, color=INK, fontsize=10, loc="left")
         style(ax)
     axes[0].set_ylabel("confidently wrong answers (%)", color=MUTED, fontsize=9)
-    fig.suptitle("How often each system gives a wrong answer without asking (lower is better; bars show 95% CI)",
+    fig.suptitle("How often each system gives a wrong answer without asking (lower is better; bars show 95% CI; * older OCR)",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)
