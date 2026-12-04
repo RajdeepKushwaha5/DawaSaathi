@@ -41,3 +41,6 @@ data/lang/*_adapted.jsonl
 artifacts/
 kaggle/reader-adapter-run*/adapter_model.safetensors
 data/run5/train.*
+release_out/**/*.gguf
+release_out/**/*.safetensors
+release_out/**/merged/
