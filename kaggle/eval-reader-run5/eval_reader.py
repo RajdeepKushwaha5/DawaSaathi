@@ -31,7 +31,7 @@ SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_no
         "val_lang_inputs.jsonl": "val_lang"}
 WANT = {"base": {'val_lang'}, "finetuned": {'val_lang'}, "run3": {'val_lang'},
         "run4": {'challenge', 'real_rx', 'val300', 'val300_noisy', 'val_pdf', 'val_photo_b_v5', 'val_photo_v5', 'val_rx2_clean', 'val_rx2_photo', 'val_lang'},
-        "run5": {'challenge', 'real_rx', 'val300', 'val300_noisy', 'val_pdf', 'val_photo_b_v5', 'val_photo_v5', 'val_rx2_clean', 'val_rx2_photo', 'val_lang'}}   # each model runs only what it still needs
+        "run5": {'real_rx'}}   # each model runs only what it still needs
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
 model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, torch_dtype=torch.float32, device_map="auto")
