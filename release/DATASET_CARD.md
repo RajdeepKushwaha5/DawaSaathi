@@ -3,6 +3,16 @@ license: cc-by-sa-4.0
 language:
   - hi
   - en
+  - bn
+  - mr
+  - te
+  - ta
+  - gu
+  - kn
+  - ml
+  - pa
+  - or
+  - ur
 task_categories:
   - text-generation
   - token-classification
@@ -22,7 +32,7 @@ configs:
   - config_name: default
     data_files:
       - split: train
-        path: train/run3_train.jsonl
+        path: train/run5_train.jsonl
       - split: validation
         path: eval/val300_reference.jsonl
 ---
@@ -57,11 +67,14 @@ Target (only what is printed; `null` for anything not stated; the model never ca
 
 | Path | Rows | What it is |
 |---|---|---|
-| `train/run3_train.jsonl` | 3,000 | **Final training set** (run 3). `source` says how each row was made, see below |
+| `train/run5_train.jsonl` | 7,078 | **Final training set** (run 5). `source` says how each row was made, see below |
+| `train/run3_train.jsonl` | 3,000 | Run 3: clean, photo-OCR, PDF and typo versions of 3,000 messages |
 | `train/run2_train.jsonl` | 3,000 | The same 3,000 messages as clean text (run 2) |
 | `eval/val300_reference.jsonl` | 300 | Held-out messages with the full reference answer card and per-medicine verdicts |
+| `eval/val_rx2.jsonl` | 150 | Held-out realistic prescriptions with gold cards (typed and photo versions) |
 | `eval/challenge.jsonl` | 10 | Hand-written real-world cases (real brands, GST bills, Rx shorthand, Devanagari voice) |
-| `eval/inputs/*.jsonl` | | The exact reader prompts used for every reported number: `val300`, `val300_noisy`, `val_photo`, `val_photo_b`, `val_pdf`, `val300_fewshot`, `challenge` |
+| `eval/real_prescriptions.jsonl` | 27 | Real handwritten Indian prescriptions (Kaggle, MIT), hand-labelled, with their OCR text |
+| `eval/inputs/*.jsonl` | | The exact reader prompts used for every reported number, including `val_lang` (1,351 held-out messages in 10 languages) |
 | `eval/photos/*.jpg` | | Sample rendered photos of held-out bills |
 | `catalogue/` | | The public source files: PMBI product list, NPPA ceiling prices, brand → composition list |
 
@@ -87,33 +100,62 @@ Target (only what is printed; `null` for anything not stated; the model never ca
    amount) is still printed in the OCR text and the brand is still recognisable. Otherwise the model would be
    taught to invent a number it cannot see, which is exactly the "confidently wrong" failure the project
    measures.
-3. **Split by brand.** Validation, challenge and test messages use brands that never occur in training
-   (one exception, `Azithral 500` in the challenge set, is disclosed below).
+3. **Realistic prescriptions (run 4).** 800 prescriptions in the layout Indian clinics use: clinic header,
+   doctor and registration number, vitals, complaints, `Tab`/`Cap` prefixes, `1-0-1` and `1—0—1` codes,
+   doses written on the next line, `SOS`, durations. Rows: `rx2:photo` 396, `rx2:clean` 258, `rx2:typo` 119,
+   `rx2:photo->typo` 27.
+4. **Adaptive Data rephrasings (run 4).** 1,004 clean messages rephrased by Adaption Adaptive Data
+   (`adaptive:rephrase` 914, `adaptive:localize-hi` 90), each kept only if our verifier passed (below).
+5. **Ten Indian languages (run 5).** 2,274 training messages localized by Adaptive Data into Bengali (210),
+   Marathi (230), Telugu (234), Tamil (190), Gujarati (251), Kannada (266), Malayalam (195), Punjabi (260),
+   Odia (304) and Urdu (134), using Localize (India) and, for Odia and Urdu, Translate. Each language has two
+   variants: `latin` keeps brand names in English letters, `native` writes them in the local script, as people
+   do. Labels are always our original facts.
+6. **Split by brand.** Validation, challenge and test messages use brands that never occur in training.
+   The ten-language test is built the same way from the 300 held-out validation messages.
 
-## Adaption Adaptive Data: what we found
+Final mix (`data/run5/sources.json`): 3,000 run-3 rows + 800 prescriptions + 1,004 rephrasings + 2,274
+language rows = **7,078**.
 
-Run 2's data was passed through Adaption **Adaptive Data** (deduplication, a brand-safety Blueprint). The
-original prompt/completion pairs came back 3,000/3,000 identical, which confirms the data is clean. The
-**enhanced** completions changed a fact in 866 of 3,000 rows (29%): the strip count in 599, the brand in 275,
-the units in 126, the pack size in 118, the dose in 28. For an extraction task, a changed fact is a wrong label,
-so the models were trained on the original columns. We report this because it is useful to other teams doing
-extraction work.
+## Adaption Adaptive Data: what we found, and the verifier
+
+Adaptive Data is fast at producing natural variety, but for an extraction task a changed fact is a wrong
+label. Our audit:
+
+- On run 2's data, the original pairs came back 3,000/3,000 identical, but the **enhanced** completions changed
+  a fact in 866 of 3,000 rows (29%): the strip count in 599, the brand in 275, the units in 126, the pack size
+  in 118, the dose in 28.
+- Rephrasing changed a number or dropped a brand in about half of rows, sometimes wrapped the message in a
+  request ("Please rephrase…"), and sometimes mixed scripts in Hindi.
+- Localization sometimes returned the wrong language, respelled brand names (e.g. "Falcized" → "Falsized"),
+  or changed digits.
+
+So every Adaptive Data row passes `dawasaathi/adaptive_verify.py` before training: the same numbers as the
+original (native digits and number words normalised), every brand still present (in English letters or
+transliterated), only the target language's script, and not an unchanged copy. Labels come from our facts,
+never from Adaptive Data's completions. 14 rows in run 4 that a later, stricter version of the verifier
+rejects are disclosed in the repo (`data/adapt4/verified_strict.jsonl`).
 
 ## Contamination check
 
-`dawasaathi/contamination.py` compares every evaluation message with every training message:
+`dawasaathi/contamination.py` compares every evaluation message with every run-5 training message:
 
 | Eval set | Exact duplicates | Shares a 13-token run | Real brands shared with train |
 |---|---|---|---|
-| val300 | 3 (one-line messages naming made-up "unknown" brands, e.g. "Nerapil 500 दिन में 1 बार") | 0 | 0 |
-| challenge | 0 | 0 | 1 (`Azithral 500`) |
+| val300 | 0 | 0 | 0 |
+| challenge | 0 | 0 | 0 |
+| val_rx2 (realistic prescriptions) | 0 | 4 (clinic-header boilerplate) | 0 |
+
+The 27 real prescriptions come from a public Kaggle collection and were never used for training.
+Disclosure: their layouts informed the realistic-prescription generator (clinic headers, `Tab` prefixes, next-line doses).
 
 ## Intended use and limits
 
 For training and evaluating readers of Indian pharmacy documents. The messages are synthetic: the brands,
-compositions and official prices are real, but the purchases and prices on the bills are generated.
-Handwriting is simulated with handwriting fonts, not real handwriting. Prices change: NPPA ceilings are
-revised every April.
+compositions and official prices are real, but the purchases and prices on the bills are generated. We found
+no public dataset of real Indian pharmacy bills. Handwriting is simulated with handwriting fonts; on real
+handwriting, OCR is the bottleneck. The ten-language rows are machine-localized and machine-verified for
+facts, not reviewed by native speakers. Prices change: NPPA ceilings are revised every April.
 
 ## Licence
 
