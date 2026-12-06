@@ -73,7 +73,7 @@ Target (only what is printed; `null` for anything not stated; the model never ca
 | `eval/val300_reference.jsonl` | 300 | Held-out messages with the full reference answer card and per-medicine verdicts |
 | `eval/val_rx2.jsonl` | 150 | Held-out realistic prescriptions with gold cards (typed and photo versions) |
 | `eval/challenge.jsonl` | 10 | Hand-written real-world cases (real brands, GST bills, Rx shorthand, Devanagari voice) |
-| `eval/real_prescriptions.jsonl` | 27 | Real handwritten Indian prescriptions (Kaggle, MIT), hand-labelled, with their OCR text |
+| `eval/real_prescriptions.jsonl` | 27 | Labels for 27 real handwritten Indian prescriptions: medicines and doses only. The photos are in the Kaggle *Handwritten Medical Prescriptions Collection* (mehaksingal, MIT; `kaggle_image` gives the file). Their OCR text is not republished because it contains patient names |
 | `eval/inputs/*.jsonl` | | The exact reader prompts used for every reported number, including `val_lang` (1,351 held-out messages in 10 languages) |
 | `eval/photos/*.jpg` | | Sample rendered photos of held-out bills |
 | `catalogue/` | | The public source files: PMBI product list, NPPA ceiling prices, brand → composition list |
