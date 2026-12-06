@@ -1,0 +1,17 @@
+{
+  "id": "rjdpsk/dawasaathi-demo",
+  "title": "DawaSaathi demo: medicine bill checker",
+  "code_file": "dawasaathi_demo.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "rjdpsk/dawasaathi-app"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "rjdpsk/dawasaathi-release"
+  ]
+}

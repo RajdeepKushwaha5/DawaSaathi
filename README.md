@@ -10,7 +10,7 @@ AutoScientist** on data built and audited with **Adaptive Data**.
 
 | | Link |
 |---|---|
-| Demo (Hugging Face Space) | [rajdeepsingh67/dawasaathi](https://huggingface.co/spaces/rajdeepsingh67/dawasaathi) |
+| Demo (free Kaggle notebook: example cards, score reproduction, live app link) | [rjdpsk/dawasaathi-demo](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo) |
 | Model | [rajdeepsingh67/dawasaathi-reader-4b](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b) · [GGUF for CPU](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF) |
 | Model card · Dataset card | [release/MODEL_CARD.md](release/MODEL_CARD.md) · [release/DATASET_CARD.md](release/DATASET_CARD.md) |
 
@@ -103,7 +103,7 @@ other medicines; they claim no saving ([results/real_rx27.json](results/real_rx2
 python -m venv .venv && .venv/Scripts/activate        # Windows; use .venv/bin/activate elsewhere
 pip install -r requirements-lock.txt
 python -m pytest -q                                   # unit tests
-python space/app.py                                   # demo; downloads the GGUF model and llama.cpp on first run
+python space/app.py                                   # demo app locally; downloads the GGUF model and llama.cpp on first run
 ```
 
 Reproduce the scores from saved predictions:
