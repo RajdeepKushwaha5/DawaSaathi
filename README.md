@@ -10,7 +10,7 @@ AutoScientist** on data built and audited with **Adaptive Data**.
 
 | | Link |
 |---|---|
-| Demo (free Kaggle notebook: example cards, score reproduction, live app link) | [rjdpsk/dawasaathi-demo](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo) |
+| Demo (free Kaggle notebook: example cards, score reproduction, live app link) | [rjdpsk/dawasaathi-demo-medicine-bill-checker](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo-medicine-bill-checker) |
 | Model | [rajdeepsingh67/dawasaathi-reader-4b](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b) · [GGUF for CPU](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF) |
 | Model card · Dataset card | [release/MODEL_CARD.md](release/MODEL_CARD.md) · [release/DATASET_CARD.md](release/DATASET_CARD.md) |
 

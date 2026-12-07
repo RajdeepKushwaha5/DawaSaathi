@@ -35,7 +35,7 @@ datasets:
 
 **Reads Indian medicine bills, prescriptions and voice notes, including phone photos and PDFs, and returns
 only the facts printed on them as JSON.** It is the "reader" half of
-[DawaSaathi](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo), a Hindi assistant that tells families
+[DawaSaathi](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo-medicine-bill-checker), a Hindi assistant that tells families
 whether the exact same medicine is sold at a government **Jan Aushadhi** store, how much they would save each
 month, and whether they were charged above the **NPPA legal ceiling price**.
 
