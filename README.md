@@ -83,7 +83,7 @@ other medicines; they claim no saving ([results/real_rx27.json](results/real_rx2
 | Tool | What we did | What we learned |
 |---|---|---|
 | **Adaptive Data** | Rephrased training messages; localized them into 10 Indian languages (Localize, and Translate for Odia/Urdu) | It changed facts in about half of rephrased rows and sometimes mixed scripts, so every row passes [our verifier](dawasaathi/adaptive_verify.py) (same numbers, same medicines, right script) and labels always come from our facts |
-| **AutoScientist** | Runs 3, 4 and 5 on Qwen3.5-4B; it chose the LoRA size, epochs and learning rate | Run 5 picked LoRA r16, 3 epochs, lr 1e-4; eval loss 0.031 → 0.019 |
+| **AutoScientist** | Trained all five runs (Gemma-4-31B, then Qwen3.5-4B). In runs 4 and 5 it searched the hyperparameters over 3 iterations each; job IDs and configs in [results/autoscientist_runs.json](results/autoscientist_runs.json) | Run 5 (job `7554b270`) picked LoRA r16 on all linear layers, 3 epochs, lr 1e-4; eval loss 0.031 → 0.019. Its win rate is judged on each run's own data, so we chose the release by our fixed held-out tests |
 | **Visualize** | Explored the training data by style and source | Dashboard screenshots and notes in [results/visualize/](results/visualize/) |
 
 ## Data

@@ -155,19 +155,46 @@ The LoRA adapter alone is in `lora/`.
 | | |
 |---|---|
 | Base | Qwen/Qwen3.5-4B (Apache-2.0) |
-| Method | Adaption **AutoScientist**, instruction tuning, 3 iterations; it chose LoRA r16 / α32 / dropout 0.05 on all linear layers, merged |
+| Method | Adaption **AutoScientist** (job `7554b270-e047-47ef-a83b-99954008f155`), instruction tuning, 3 search iterations; it chose LoRA r16 / α32 / dropout 0.05 on all linear layers (q, k, v, o, gate, up, down), merged |
 | Schedule | 3 epochs, lr 1e-4, cosine to 5%, 5% warm-up, gradient clipping 1.0, weight decay 0.01; loss on the answer only |
 | Data | 7,078 rows: run 3's 3,000 messages (clean, phone-photo OCR, PDF text, typos), 800 realistic prescriptions, 1,004 Adaptive Data rephrasings that passed our fact verifier, and 2,274 verified rows localized into 10 Indian languages |
 | Validation loss | 0.031 → 0.019 over training |
 
-**Five runs, all disclosed:**
-1. Run 1 trained Gemma-4-31B to write the whole Hindi answer. The AI-judge win rate was 0.41 and it was confidently wrong too often, so we split the task into reader + code.
-2. Run 2 trained Qwen3.5-4B as a reader on clean text (win rate 0.83).
+**AutoScientist config of this model** (from the Adaption API; all five runs are in
+[`results/autoscientist_runs.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/autoscientist_runs.json)):
+
+```json
+{"job_id": "7554b270-e047-47ef-a83b-99954008f155", "model": "Qwen/Qwen3.5-4B", "training_method": "instruction",
+ "max_iterations": 3, "target_win_rate": 0.9, "best_win_rate": 0.7735,
+ "column_mapping": {"prompt": "original_prompt", "completion": "original_completion"},
+ "best_hyperparams": {"training_type": "lora", "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+   "lora_trainable_modules": "q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj",
+   "n_epochs": 3, "learning_rate": 1e-4, "batch_size": "max", "lr_scheduler_type": "cosine", "min_lr_ratio": 0.05,
+   "warmup_ratio": 0.05, "max_grad_norm": 1.0, "weight_decay": 0.01, "train_on_inputs": false}}
+```
+
+**Five AutoScientist runs, all disclosed:**
+
+| Run | Job | Base | Data | Hyperparameters | Iterations | AI-judge win rate vs base |
+|---|---|---|---|---|---|---|
+| 1 | `cf7357ff` | Gemma-4-31B | 10,000 messages → whole Hindi answer | platform default (LoRA r8) | 1 | 0.41 |
+| 2 | `dc9b006a` | Qwen3.5-4B | 3,000 messages → JSON facts (reader) | set by us (LoRA r16, 2 epochs, lr 2e-4) | 1 | 0.83 |
+| 3 | `448e13b1` | Qwen3.5-4B | + photo OCR, PDF text, typos | same as run 2 | 1 | 0.79 |
+| 4 | `05bc4ebb` | Qwen3.5-4B | + 800 prescriptions, 1,004 Adaptive Data rephrasings (4,804 rows) | **searched by AutoScientist**: LoRA r64, 6 epochs, lr 3e-5 | 3 | 0.83 |
+| 5 | `7554b270` | Qwen3.5-4B | + 2,274 Adaptive Data rows in 10 languages (7,078 rows) | **searched by AutoScientist**: LoRA r16, 3 epochs, lr 1e-4 | 3 | 0.77 |
+
+What each run taught us:
+1. Run 1 trained Gemma-4-31B to write the whole Hindi answer. It was confidently wrong too often, so we split the task into a reader (model) and the arithmetic (code).
+2. Run 2 trained Qwen3.5-4B as a reader on clean text.
 3. Run 3 added real OCR output from rendered bill photos and PDFs.
 4. Run 4 added realistic prescriptions and verified Adaptive Data rephrasings: confident errors on realistic prescriptions fell from 11.3% (run 3) to 0%.
 5. Run 5 (this model) added the ten-language rows. It matches run 4 within the margin of error on every test and makes slightly fewer confident errors, so it is the release.
 
-**Adaption tools.** AutoScientist trained every run and chose the hyperparameters. **Adaptive Data**
+The platform's win rate is judged on a sample of each run's own data, so it is not comparable across runs:
+run 5's sample includes ten languages, which is harder. We chose the release by our own held-out tests above,
+which use the same messages for every run.
+
+**Adaption tools.** AutoScientist trained every run; in runs 4 and 5 it also searched the hyperparameters. **Adaptive Data**
 rephrased and localized the training messages; in our audit it changed a fact in about half of rephrased
 rows and sometimes mixed scripts, so every row passes our verifier (same numbers, same medicines, right
 script) and labels always come from our own facts. **Visualize** was used to explore the training data
