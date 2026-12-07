@@ -17,6 +17,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from .ask_i18n import ask
 from .catalog import BrandItem
 from .dataset import DOSE_HI, Line, answer
 from .engine import CANNOT_VERIFY, Catalog, Verdict, check, load_catalog
@@ -245,31 +246,32 @@ def to_line(fact: Fact, catalog: Catalog) -> Line:
                 dose_stated=fact.dose_stated)
 
 
-def confirmation(fact: Fact) -> str | None:
+def confirmation(fact: Fact, lang: str = "hi") -> str | None:
+    t = ask(lang)
     if fact.brand_confidence < SURE and fact.brand is not None:
-        return f"क्या आपकी दवा \"{fact.brand.name}\" है? (बिल पर लिखा: {fact.brand_text})"
+        return t["brand"].format(name=fact.brand.name, text=fact.brand_text)
     if fact.brand_confidence < SURE:
-        return f"क्या \"{fact.brand_text}\" कोई दवा है? साफ़ नहीं पढ़ा गया, सही नाम लिखें या हटा दें।"
+        return t["unclear"].format(text=fact.brand_text)
     if fact.price_confidence < SURE:
-        return f"{fact.brand.name if fact.brand else fact.brand_text}: कितनी गोलियाँ ली और कुल कितने रुपये दिए?"
+        return t["quantity"].format(name=fact.brand.name if fact.brand else fact.brand_text)
     return None
 
 
-def run(items: list[dict], catalog: Catalog | None = None, source: str | None = None) -> Result:
-    """source = the user's message (or OCR text); when given, every reading is checked against it."""
+def run(items: list[dict], catalog: Catalog | None = None, source: str | None = None, lang: str = "hi") -> Result:
+    """source = the user's message (or OCR text); when given, every reading is checked against it.
+    lang only changes the wording of the questions; the facts and the (Hindi) card text are the same."""
     catalog = catalog or load_catalog()
     facts = tuple(to_fact(*with_source(item, source)) for item in items)
     if not facts:
-        return Result("कोई दवा नहीं मिली। बिल या पर्चे की साफ़ फ़ोटो भेजें, या दवा का नाम लिखें।", facts,
-                      ("कोई दवा नहीं मिली",))
-    asks = tuple(q for q in map(confirmation, facts) if q) + sos_questions(items, source)
+        return Result(ask(lang)["none"], facts, (ask(lang)["none_short"],))
+    asks = tuple(q for q in (confirmation(f, lang) for f in facts) if q) + sos_questions(items, source, lang)
     return Result(answer([to_line(f, catalog) for f in facts]), facts, asks)
 
 
 SOS = re.compile(r"\bS\.?O\.?S\b|as needed|if needed|when required", re.IGNORECASE)
 
 
-def sos_questions(items: list[dict], source: str | None) -> tuple[str, ...]:
+def sos_questions(items: list[dict], source: str | None, lang: str = "hi") -> tuple[str, ...]:
     """An 'as needed' (SOS) medicine has no fixed dose, so the monthly saving depends on how often the
     user takes it: ask instead of assuming once a day."""
     if not source:
@@ -279,7 +281,7 @@ def sos_questions(items: list[dict], source: str | None) -> tuple[str, ...]:
         key = fold(item["brand"])
         line = next((ln for ln in source.splitlines() if key and key in fold(ln)), "")
         if item["doses_per_day"] is None and SOS.search(line):
-            asks.append(f"{item['brand']}: पर्चे पर 'SOS' (ज़रूरत पड़ने पर) लिखा है — आप इसे दिन में कितनी बार लेते हैं?")
+            asks.append(ask(lang)["sos"].format(name=item["brand"]))
     return tuple(asks)
 
 

@@ -17,6 +17,7 @@ from pathlib import Path
 import gradio as gr
 
 import reader
+from dawasaathi.ask_i18n import ask
 from dawasaathi.card_i18n import NAMES, REVIEWED, answer_in
 from dawasaathi.engine import load_catalog
 from dawasaathi.ocr import file_text
@@ -95,7 +96,8 @@ def card_text(result: Result, lang: str) -> str:
 
 def render(result: Result, lang: str = "hi") -> tuple[str, str]:
     card = f"```\n{card_text(result, lang)}\n```"         # the template already ends with the safety line
-    questions = "" if result.certain else "### 🙋 कृपया पुष्टि करें\n" + "\n".join(f"- {q}" for q in result.confirmations)
+    header = ask(lang)["header"]
+    questions = "" if result.certain else f"### 🙋 {header}\n" + "\n".join(f"- {q}" for q in result.confirmations)
     return card, questions
 
 
@@ -109,7 +111,7 @@ def check(upload, text: str, lang: str = "hi"):
         items = parse_extraction(raw)
     except ExtractionError:
         items = []
-    result = run(items, source=source) if items else run([])
+    result = run(items, source=source, lang=lang) if items else run([], lang=lang)
     card, questions = render(result, lang)
     details = f"{why(result)}\n\n---\n**Text the reader saw** ({'photo/PDF → OCR' if upload else 'typed'}):\n```\n{source}\n```\n" \
               f"**Model output** ({seconds:.1f}s on CPU):\n```json\n{raw.strip()}\n```"
@@ -121,13 +123,13 @@ def relabel(items_json: str, source: str, lang: str):
     items = json.loads(items_json) if items_json else []
     if not items:
         return gr.update(), gr.update()
-    return render(run(items, source=source or None), lang)
+    return render(run(items, source=source or None, lang=lang), lang)
 
 
 def recompute(rows, source: str, lang: str = "hi"):
     """The user corrected the facts: code recomputes the card. Their edits are taken as stated."""
     items = items_from(rows)
-    result = run(items)
+    result = run(items, lang=lang)
     card, questions = render(result, lang)
     return card, questions, why(result)
 
