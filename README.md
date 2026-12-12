@@ -11,7 +11,9 @@ AutoScientist** on data built and audited with **Adaptive Data**.
 | | Link |
 |---|---|
 | Demo (free Kaggle notebook: example cards, score reproduction, live app link) | [rjdpsk/dawasaathi-demo-medicine-bill-checker](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo-medicine-bill-checker) |
-| Model | [rajdeepsingh67/dawasaathi-reader-4b](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b) · [GGUF for CPU](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF) |
+| Model on Hugging Face | [rajdeepsingh67/dawasaathi-reader-4b](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b) · [GGUF for CPU](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF) |
+| Model on Kaggle | [rjdpsk/dawasaathi-reader-4b](https://www.kaggle.com/models/rjdpsk/dawasaathi-reader-4b) (merged weights, LoRA adapter, Q4_K_M GGUF) |
+| Training data | [rajdeepsingh67/dawasaathi-reader-data](https://huggingface.co/datasets/rajdeepsingh67/dawasaathi-reader-data) |
 | Model card · Dataset card | [release/MODEL_CARD.md](release/MODEL_CARD.md) · [release/DATASET_CARD.md](release/DATASET_CARD.md) |
 
 ## The problem
