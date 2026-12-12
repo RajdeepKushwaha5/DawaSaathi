@@ -44,3 +44,4 @@ data/run5/train.*
 release_out/**/*.gguf
 release_out/**/*.safetensors
 release_out/**/merged/
+data/run6/train.*

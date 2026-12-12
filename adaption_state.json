@@ -20,5 +20,7 @@
  "lang_train_run": "dataset-1d79b08e-3ae5-4ed1-9418-43f35b2e86a4-1796294752920",
  "lang_val_run": "dataset-4c1bd712-efa3-4ac4-8e38-56aba044aceb-1796294756289",
  "run5_dataset_id": "0d56da0e-82f9-4531-a700-7e7a1e5303ab",
- "autoscientist_run5": "7554b270-e047-47ef-a83b-99954008f155"
+ "autoscientist_run5": "7554b270-e047-47ef-a83b-99954008f155",
+ "run6_dataset_id": "fb6c5b6b-2933-440b-8238-7e0451ca6ad8",
+ "autoscientist_run6": "2c58e1c1-c467-46b9-b85a-b910fe4606c7"
 }
