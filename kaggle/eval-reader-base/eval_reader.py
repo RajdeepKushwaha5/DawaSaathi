@@ -28,8 +28,8 @@ SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_no
         "val_photo_b_inputs.jsonl": "val_photo_b",
         "val_photo_v5_inputs.jsonl": "val_photo_v5", "val_photo_b_v5_inputs.jsonl": "val_photo_b_v5",
         "real_rx_inputs.jsonl": "real_rx", "val_rx2_clean_inputs.jsonl": "val_rx2_clean", "val_rx2_photo_inputs.jsonl": "val_rx2_photo",
-        "val_lang_inputs.jsonl": "val_lang", "real_bills_inputs.jsonl": "real_bills"}
-WANT = {"base": {'real_bills'}, "finetuned": {'val_lang'}, "run3": {'val_lang'},
+        "val_lang_inputs.jsonl": "val_lang", "real_bills_inputs.jsonl": "real_bills", "real_bills_holdout_inputs.jsonl": "real_bills_holdout"}
+WANT = {"base": {'real_bills', 'real_bills_holdout'}, "finetuned": {'val_lang'}, "run3": {'val_lang'},
         "run4": {'challenge', 'real_rx', 'val300', 'val300_noisy', 'val_pdf', 'val_photo_b_v5', 'val_photo_v5', 'val_rx2_clean', 'val_rx2_photo', 'val_lang'}}   # each model runs only what it still needs
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
@@ -62,13 +62,15 @@ for path in INPUTS:
     out_path = f"/kaggle/working/{TAG}_{name}.jsonl"
     start = time.time()
     with open(out_path, "w", encoding="utf-8") as out:
-        for i in range(0, len(rows), BATCH):
-            batch = rows[i: i + BATCH]
+        step, max_new = (1, 900) if name.startswith("real_") else (BATCH, MAX_NEW)   # long real bills: avoid GPU OOM and cut-off JSON
+        for i in range(0, len(rows), step):
+            batch = rows[i: i + step]
             enc = tok([render(r["prompt"]) for r in batch], return_tensors="pt", padding=True).to(model.device)
             with torch.no_grad():
-                gen = model.generate(**enc, max_new_tokens=MAX_NEW, do_sample=False, pad_token_id=tok.pad_token_id)
+                gen = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id)
             for r, seq in zip(batch, gen[:, enc["input_ids"].shape[1]:]):
                 out.write(json.dumps({"id": r["id"], "prediction": tok.decode(seq, skip_special_tokens=True)}, ensure_ascii=False) + "\n")
             out.flush()
-            print(f"{name}: {min(i + BATCH, len(rows))}/{len(rows)}  {time.time() - start:.0f}s", flush=True)
+            torch.cuda.empty_cache()
+            print(f"{name}: {min(i + step, len(rows))}/{len(rows)}  {time.time() - start:.0f}s", flush=True)
     print("wrote", out_path, flush=True)

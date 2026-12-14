@@ -1,6 +1,10 @@
-"""Real-world test: 33 real Indian pharmacy invoices (printed, scanned or photographed), hand-labelled.
+"""Real-world test: real Indian pharmacy invoices (printed, scanned or photographed), hand-labelled.
 
-Images: Kaggle "Medical Bills Dataset" (dhruvasingh; Roboflow "docparse", CC BY 4.0), test split.
+Images: Kaggle "Medical Bills Dataset" (dhruvasingh; Roboflow "docparse", CC BY 4.0).
+  dev      33 invoices from the dataset's test split. Run 5's failures on these motivated run 6's invoice
+           data, so they are a development set.
+  holdout  33 invoices from the dataset's validation split, labelled after run 6's data was built and never
+           used to design anything. Same chemist and distributors as dev (different invoices).
 They are distributor -> chemist invoices from Surat with GST columns, free quantities and several amount
 columns, read by the deployed path: image -> PP-OCRv5 -> reader -> checks -> engine.
 Labels (data/real/bills_labels.jsonl) were written from the images, not from the OCR text. Only tablet
@@ -31,9 +35,12 @@ from .extract_data import EXTRACT_INSTRUCTION
 from .pipeline import ExtractionError, parse_extraction, run_raw
 from .real_eval import same_medicine
 
-LABELS = Path("data/real/bills_labels.jsonl")
-OCR = Path("data/real/bills_ocr_v5.json")
-INPUTS = Path("kaggle/eval-inputs/real_bills_inputs.jsonl")
+SETS = {   # name: (labels, OCR text, Kaggle inputs). ids never overlap ("bill-" vs "hold-")
+    "dev": (Path("data/real/bills_labels.jsonl"), Path("data/real/bills_ocr_v5.json"),
+            Path("kaggle/eval-inputs/real_bills_inputs.jsonl")),
+    "holdout": (Path("data/real/bills_holdout_labels.jsonl"), Path("data/real/bills_holdout_ocr_v5.json"),
+                Path("kaggle/eval-inputs/real_bills_holdout_inputs.jsonl")),
+}
 AMOUNT_TOLERANCE = 0.5
 
 
@@ -70,16 +77,19 @@ def score_one(label: dict, raw: str, source: str) -> dict:
 
 
 def inputs() -> None:
-    texts = {o["id"]: o["ocr"] for o in json.loads(OCR.read_text(encoding="utf-8"))}
-    rows = [json.loads(line) for line in LABELS.open(encoding="utf-8")]
-    INPUTS.write_text("".join(json.dumps({"id": r["id"], "prompt": EXTRACT_INSTRUCTION + texts[r["id"]]},
-                                         ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"{len(rows)} -> {INPUTS}")
+    for labels_path, ocr_path, inputs_path in SETS.values():
+        texts = {o["id"]: o["ocr"] for o in json.loads(ocr_path.read_text(encoding="utf-8"))}
+        rows = [json.loads(line) for line in labels_path.open(encoding="utf-8")]
+        inputs_path.write_text("".join(json.dumps({"id": r["id"], "prompt": EXTRACT_INSTRUCTION + texts[r["id"]]},
+                                                  ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(f"{len(rows)} -> {inputs_path}")
 
 
 def score(pred_path: Path) -> dict:
-    labels = {r["id"]: r for r in map(json.loads, LABELS.open(encoding="utf-8"))}
-    texts = {o["id"]: o["ocr"] for o in json.loads(OCR.read_text(encoding="utf-8"))}
+    labels, texts = {}, {}
+    for labels_path, ocr_path, _ in SETS.values():
+        labels.update({r["id"]: r for r in map(json.loads, labels_path.open(encoding="utf-8"))})
+        texts.update({o["id"]: o["ocr"] for o in json.loads(ocr_path.read_text(encoding="utf-8"))})
     rows = [score_one(labels[p["id"]], p["prediction"], texts[p["id"]])
             for p in map(json.loads, pred_path.open(encoding="utf-8")) if p["id"] in labels]
     summary = {"bills": len(rows), **{k: sum(r["outcome"] == k for r in rows) for k in ("correct", "asked", "wrong")},

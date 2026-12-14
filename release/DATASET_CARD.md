@@ -67,13 +67,16 @@ Target (only what is printed; `null` for anything not stated; the model never ca
 
 | Path | Rows | What it is |
 |---|---|---|
-| `train/run5_train.jsonl` | 7,078 | **Final training set** (run 5). `source` says how each row was made, see below |
+| `train/run6_train.jsonl` | 8,578 | Run 6: run 5's rows with the real pack notation, plus 1,500 invoices in real Indian GST layouts (see step 7) |
+| `train/run5_train.jsonl` | 7,078 | Run 5. `source` says how each row was made, see below |
 | `train/run3_train.jsonl` | 3,000 | Run 3: clean, photo-OCR, PDF and typo versions of 3,000 messages |
 | `train/run2_train.jsonl` | 3,000 | The same 3,000 messages as clean text (run 2) |
 | `eval/val300_reference.jsonl` | 300 | Held-out messages with the full reference answer card and per-medicine verdicts |
 | `eval/val_rx2.jsonl` | 150 | Held-out realistic prescriptions with gold cards (typed and photo versions) |
 | `eval/challenge.jsonl` | 10 | Hand-written real-world cases (real brands, GST bills, Rx shorthand, Devanagari voice) |
 | `eval/real_prescriptions.jsonl` | 27 | Labels for 27 real handwritten Indian prescriptions: medicines and doses only. The photos are in the Kaggle *Handwritten Medical Prescriptions Collection* (mehaksingal, MIT; `kaggle_image` gives the file). Their OCR text is not republished because it contains patient names |
+| `eval/real_bills_dev.jsonl` | 33 | Real Indian pharmacy invoices (development set): every tablet/capsule line with quantity, pack and the printed line amounts, labelled from the images; plus the OCR text |
+| `eval/real_bills_holdout.jsonl` | 33 | Real Indian pharmacy invoices (held-out set), labelled after run 6's data was built; never used to design anything |
 | `eval/inputs/*.jsonl` | | The exact reader prompts used for every reported number, including `val_lang` (1,351 held-out messages in 10 languages) |
 | `eval/photos/*.jpg` | | Sample rendered photos of held-out bills |
 | `catalogue/` | | The public source files: PMBI product list, NPPA ceiling prices, brand → composition list |
@@ -112,6 +115,20 @@ Target (only what is printed; `null` for anything not stated; the model never ca
    variants: `latin` keeps brand names in English letters, `native` writes them in the local script, as people
    do. Labels are always our original facts.
 6. **Split by brand.** Validation, challenge and test messages use brands that never occur in training.
+7. **Real invoice layouts (run 6).** Testing run 5 on 33 real pharmacy invoices showed a mistake in our own
+   generator: synthetic bills wrote the pack as `{pack}x{strips}` ("10x1"), but Indian bills write `1*10`
+   (one strip of ten) and put the strips bought in a separate Qty column. Run 6 (`dawasaathi/invoice_data.py`,
+   `run6_data.py`) rewrites the 539 affected rows to the real notation (labels unchanged) and adds 1,500
+   invoices in five column orders copied from real bills (Qty, Free, Pack, MRP, Rate, Amount, Discount,
+   Taxable, GST, Net), with real brands, MRPs and pack sizes from the training split: 453 phone-photo OCR
+   reads, 385 clean, 231 typo, 212 PDF, and 219 photos whose OCR lost a number and were replaced by their typo
+   version. Those 33 invoices therefore became a development set; a second set of 33, from the source
+   dataset's validation split, was labelled only after run 6's data was built and is the held-out test.
+
+Why not every row went through Adaptive Data: for an extraction task a changed fact is a wrong label, and our
+audit (below) found Adaptive Data changed facts in about half of rephrased rows. So Adaptive Data is used where
+it adds what we cannot generate ourselves (natural rephrasings, ten languages), every such row passes our fact
+verifier, and rows whose exact numbers matter (bills, OCR reads) are uploaded as passthrough.
    The ten-language test is built the same way from the 300 held-out validation messages.
 
 Final mix (`data/run5/sources.json`): 3,000 run-3 rows + 800 prescriptions + 1,004 rephrasings + 2,274
@@ -153,7 +170,8 @@ Disclosure: their layouts informed the realistic-prescription generator (clinic 
 
 For training and evaluating readers of Indian pharmacy documents. The messages are synthetic: the brands,
 compositions and official prices are real, but the purchases and prices on the bills are generated. We found
-no public dataset of real Indian pharmacy bills. Handwriting is simulated with handwriting fonts; on real
+only one public set of real Indian pharmacy bills (the Roboflow "docparse" invoices on Kaggle, used here for
+testing only). Handwriting is simulated with handwriting fonts; on real
 handwriting, OCR is the bottleneck. The ten-language rows are machine-localized and machine-verified for
 facts, not reviewed by native speakers. Prices change: NPPA ceilings are revised every April.
 
@@ -161,3 +179,9 @@ facts, not reviewed by native speakers. Prices change: NPPA ceilings are revised
 
 CC BY-SA 4.0 (the brand list is CC BY-SA 4.0). PMBI and NPPA data are public Government of India data and must
 be credited as above.
+
+Real invoice images: "Medical Bills Dataset" by dhruvasingh on Kaggle
+(kaggle.com/datasets/dhruvasingh/medical-bills-dataset), exported from the Roboflow project "docparse"
+(universe.roboflow.com/otb-lu8tk/docparse-ewrjc), CC BY 4.0. We release our labels and OCR text for them.
+Real prescription images: Kaggle "Handwritten Medical Prescriptions Collection" (mehaksingal, MIT); we release
+labels only.
