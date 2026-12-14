@@ -98,6 +98,10 @@ other medicines; they claim no saving ([results/real_rx27.json](results/real_rx2
   real OCR errors. Details and contamination checks are in the [dataset card](release/DATASET_CARD.md).
 - **Real prescriptions** for testing: the Kaggle *Handwritten Medical Prescriptions Collection*
   (mehaksingal, MIT): 27 Indian prescriptions hand-labelled in `data/real/`.
+- **Real pharmacy invoices** for testing: the Kaggle *Medical Bills Dataset* (dhruvasingh; Roboflow
+  "docparse", CC BY 4.0). 66 real Indian distributor-to-chemist GST invoices, every tablet and capsule line
+  hand-labelled from the images (`data/real/bills_*`): 33 development bills and 33 held-out bills labelled only
+  after the last training data was built.
 
 ## Run it
 
@@ -115,6 +119,7 @@ python -m dawasaathi.report                           # clean, typos, photos, PD
 python -m dawasaathi.gold_eval score preds/run5/run5_val_rx2_clean.jsonl preds/run5/run5_val_rx2_photo.jsonl
 python -m dawasaathi.real_eval score preds/run5/run5_real_rx.jsonl
 python -m dawasaathi.lang_eval preds/run5/run5_val_lang.jsonl
+python -m dawasaathi.bills_eval score preds/run5/run5_real_bills.jsonl preds/run5/run5_real_bills_holdout.jsonl
 ```
 
 Predictions are produced on a free Kaggle GPU by the scripts in [kaggle/](kaggle/).
@@ -144,7 +149,15 @@ Predictions are produced on a free Kaggle GPU by the scripts in [kaggle/](kaggle
 
 Jan Aushadhi data: Pharmaceuticals & Medical Devices Bureau of India (PMBI). Ceiling prices: National
 Pharmaceutical Pricing Authority (NPPA). Base model: Qwen3.5-4B. Training: Adaption AutoScientist and
-Adaptive Data. Real prescription images: Kaggle, mehaksingal (MIT).
+Adaptive Data. Real prescription images: Kaggle, mehaksingal (MIT). Real invoice images: Kaggle "Medical
+Bills Dataset", dhruvasingh, from Roboflow Universe "docparse" (otb-lu8tk), CC BY 4.0.
+
+## Related work
+
+Two open-source apps check Indian medicine bills against NPPA and Jan Aushadhi prices: Bill Lens (in-browser
+OCR and a learned matcher) and Dawa Buddy (an API-hosted vision model). DawaSaathi differs in what this
+challenge is about: a small open model fine-tuned with Adaption to *read* bills, measured on how often it is
+confidently wrong, with every price and saving computed by code from official data, and runnable on a CPU.
 
 ## License
 
