@@ -10,13 +10,12 @@ __pycache__/
 .pytest_cache/
 .venv/
 
-# local working files
-preds/
+# local working files (predictions are committed so every score can be recomputed; Kaggle logs are not)
+preds/**/*.log
+preds/**/*.html
 scratch/
 *.stills/
 
-# large third-party raw file (re-download with scripts; documented in data/raw/SOURCES.md)
-data/raw/brands.csv
 
 # large generated / downloaded artefacts (regenerate deterministically; published on Hugging Face)
 models/

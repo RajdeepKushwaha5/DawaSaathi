@@ -2,7 +2,7 @@
 
 import json
 
-from dawasaathi.bills_eval import line_ok, score_one
+from dawasaathi.bills_eval import is_optional, line_ok, score_one
 
 LABEL = {"id": "bill-x", "required": [{"brand": "Dulane 20", "qty": 3, "pack": 10, "amounts": [211.50, 236.88]}],
          "optional": ["Kozilite H cream"]}
@@ -36,6 +36,14 @@ def test_correct_when_every_line_is_right_and_optional_items_are_not_invented():
 def test_wrong_quantity_is_not_a_correct_line():
     row = score_one(LABEL, raw({"brand": "Dulane 20", "strips": 30, "pack_size": 10, "amount": 211.5}), SOURCE)
     assert row["found"] == 1 and row["line_ok"] == 0 and row["outcome"] != "correct"
+
+
+def test_optional_products_match_on_brand_words_but_junk_does_not():
+    assert is_optional("Megaheal cream", "Megaheal 15 GM")
+    assert is_optional("Minokem N solution", "Minokem N 2%")
+    assert is_optional("Encicarb injection", "Encicarb 500")
+    assert not is_optional("Megaheal cream", "Sunp")
+    assert not is_optional("Zycof-X syrup", "Cefiza 200")
 
 
 def test_missing_medicine_is_never_correct():

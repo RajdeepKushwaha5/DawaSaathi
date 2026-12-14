@@ -29,10 +29,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from .extract_data import EXTRACT_INSTRUCTION
-from .pipeline import ExtractionError, parse_extraction, run_raw
+from .pipeline import ExtractionError, fold, parse_extraction, run_raw
 from .real_eval import same_medicine
 
 SETS = {   # name: (labels, OCR text, Kaggle inputs). ids never overlap ("bill-" vs "hold-")
@@ -42,6 +43,16 @@ SETS = {   # name: (labels, OCR text, Kaggle inputs). ids never overlap ("bill-"
                 Path("kaggle/eval-inputs/real_bills_holdout_inputs.jsonl")),
 }
 AMOUNT_TOLERANCE = 0.5
+# Optional (non-tablet) products are labelled with their form ("Megaheal cream"); bills print a size or strength
+# instead ("MEGAHEAL 15 GM CRM"). Reading such a product is not an invention, so compare on the brand words.
+FORM_WORDS = re.compile(r"\b(cream|crm|injection|inj|syrup|syp|solution|lotion|gel|tube|powder|pow|sachet|liquid|"
+                        r"spray|drops?|suppository|shampoo|soap|ointment|oint|water|gripe|nasal)\b", re.IGNORECASE)
+
+
+def is_optional(optional_name: str, read: str) -> bool:
+    brand = FORM_WORDS.sub(" ", optional_name).split()
+    head = fold(" ".join(brand[:2])) if brand else ""
+    return same_medicine(optional_name, read) or (len(head) >= 4 and fold(read).startswith(head))
 
 
 def line_ok(gold: dict, item: dict) -> bool:
@@ -69,7 +80,7 @@ def score_one(label: dict, raw: str, source: str) -> dict:
         found += 1
         right += line_ok(gold, items[hit])
     invented = [item["brand"] for k, item in enumerate(items) if k not in used
-                and not any(same_medicine(o, item["brand"] or "") for o in label["optional"])]
+                and not any(is_optional(o, item["brand"] or "") for o in label["optional"])]
     perfect = right == len(label["required"]) and not invented
     outcome = "asked" if not result.certain else ("correct" if perfect else "wrong")
     return {"id": label["id"], "outcome": outcome, "required": len(label["required"]), "found": found,

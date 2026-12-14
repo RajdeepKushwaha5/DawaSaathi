@@ -107,7 +107,7 @@ SYSTEMS = [  # (label, reference file, prediction file, mode)
     ("CHALLENGE: Qwen3.5-4B base zero-shot", CHALLENGE, "preds/kaggle_base/base_challenge.jsonl", "neuro"),
     ("CHALLENGE: Qwen3.5-4B FINE-TUNED", CHALLENGE, "preds/kaggle_ft/finetuned_challenge.jsonl", "neuro"),
     *[(f"{label}Qwen3.5-4B RUN {n}", refs, f"preds/run{n}/run{n}_{name}.jsonl", "neuro")
-      for n in (4, 5)
+      for n in (4, 5, 6)
       for label, refs, name in (("", VAL, "val300"), ("NOISY: ", VAL, "val300_noisy"),
                                 ("PHOTO, PP-OCRv5 OCR: ", VAL, "val_photo_v5"),
                                 ("FRESH PHOTO, PP-OCRv5 OCR: ", VAL, "val_photo_b_v5"),
