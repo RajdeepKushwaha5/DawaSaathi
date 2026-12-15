@@ -32,7 +32,7 @@ configs:
   - config_name: default
     data_files:
       - split: train
-        path: train/run5_train.jsonl
+        path: train/run6_train.jsonl
       - split: validation
         path: eval/val300_reference.jsonl
 ---

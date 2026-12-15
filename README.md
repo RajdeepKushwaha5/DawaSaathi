@@ -43,49 +43,72 @@ Every test message ends as exactly one of: **correct**, **asked the user**, or *
 
 ## Results
 
-Correct / asked / confidently wrong, in %. Held-out messages use brands never seen in training.
-"Untuned" is the same Qwen3.5-4B with the same code checks, before fine-tuning.
+**Real Indian pharmacy invoices it never saw** (33 held-out GST invoices from a public dataset, labelled by us
+from the images, labelled only after run 6's training data was frozen). 95% confidence intervals in brackets.
 
-| Test | Messages | Untuned | **DawaSaathi (run 5)** |
+| | Untuned Qwen3.5-4B | DawaSaathi run 5 | **DawaSaathi run 6 (release)** |
 |---|---|---|---|
-| Clean messages | 300 | 82.3 / 11.3 / 6.3 | **95.7 / 4.3 / 0.0** |
-| Typos | 300 | 61.7 / 30.3 / 8.0 | **72.0 / 27.7 / 0.3** |
-| Phone photos of bills | 173 | 59.0 / 21.4 / 19.7 ¹ | **83.8 / 14.5 / 1.7** |
-| Fresh photos (new render seed) | 173 | 56.1 / 26.0 / 17.9 ¹ | **85.0 / 11.6 / 3.5** |
-| PDF bills | 120 | 83.3 / 8.3 / 8.3 | **96.7 / 3.3 / 0.0** |
-| Realistic prescriptions, typed | 150 | 44.0 / 28.0 / 28.0 | **79.3 / 20.7 / 0.0** |
-| Realistic prescriptions, photos | 150 | 28.7 / 34.7 / 36.7 | **61.3 / 32.0 / 6.7** |
-| 10 more Indian languages ² | 1,351 | 72.0 / 20.7 / 7.3 | **78.7 / 20.1 / 1.2** |
-| Real handwritten prescriptions ³ | 27 | 0 / 25 / 2 (17 of 73 medicines found) | 0 / 25 / 2 (**32 of 73** found) |
+| Medicine lines read right | 16 / 77 [7–36%] | 3 / 77 [0–9%] | **55 / 77 [53–86%]** |
+| Bills fully correct | 2 / 33 | 0 / 33 | **12 / 33** (vs untuned: exact McNemar p = 0.006) |
+| Bills confidently wrong | 14 / 33 | 9 / 33 | **6 / 33** |
 
-¹ The untuned photo runs used the older OCR engine; DawaSaathi uses PP-OCRv5.
-² Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia and Urdu, localized by
+![Real invoices](results/real_bills.png)
+
+Real Indian bills write the pack as "1*10" (one strip of ten) with the strip count in a Qty column. Our
+earlier synthetic bills wrote it the other way round, and run 5 learned that. On real invoices, run 5 asked
+on almost everything. Run 6 fixed the notation and added 1,500 invoices in real layouts.
+
+**Synthetic held-out tests, written in the real notation** (correct / asked / confidently wrong, in %).
+Held-out messages use brands never seen in training. "Untuned" is the same Qwen3.5-4B with the same code
+checks, before fine-tuning.
+
+| Test | Messages | Untuned | Run 5 | **Run 6** |
+|---|---|---|---|---|
+| Clean messages | 300 | 75.0 / 10.0 / 15.0 | 73.7 / 26.0 / 0.3 | **95.3 / 4.3 / 0.3** |
+| Typos | 300 | 57.3 / 29.7 / 13.0 | 57.3 / 41.7 / 1.0 | **73.0 / 26.3 / 0.7** |
+| PDF bills | 120 | 82.5 / 6.7 / 10.8 | 40.8 / 59.2 / 0.0 | **97.5 / 2.5 / 0.0** |
+| Phone photos of bills | 173 | — | 50.9 / 46.8 / 2.3 | **86.7 / 9.2 / 4.0** |
+| Fresh photos (new render seed) | 173 | — | 51.4 / 45.7 / 2.9 | **89.0 / 6.9 / 4.0** |
+| 10 more Indian languages ¹ | 1,351 | 69.9 / 20.6 / 9.5 | 65.5 / 33.3 / 1.2 | **70.6 / 28.1 / 1.3** |
+| Realistic prescriptions, typed | 150 | 44.0 / 28.0 / 28.0 | 79.3 / 20.7 / 0.0 | **80.7 / 19.3 / 0.0** |
+| Realistic prescriptions, photos | 150 | 28.7 / 34.7 / 36.7 | 61.3 / 32.0 / 6.7 | **62.0 / 31.3 / 6.7** |
+| Real handwritten prescriptions ² | 27 | 0 / 25 / 2 (17 of 73 found) | 0 / 25 / 2 (32 of 73) | 0 / 24 / 3 (35 of 73) |
+
+Run 6 is more often correct than run 5 on every synthetic set (exact McNemar, p < 0.0001;
+[results/significance.json](results/significance.json)). On languages it is not more often correct than the
+untuned model (p = 0.59), but it is far less often confidently wrong (1.3% vs 9.5%). Prescription rows
+contain no pack notation and are scored as written.
+
+On the synthetic sets in their **original, backwards notation**, run 5 is ahead in two ways:
+- On clean text, PDF and noisy text, run 5 has 0–0.3% confident errors and run 6 has 2.7–9.2%.
+- On languages, run 5 is correct 78.7% of the time and run 6 69.1%.
+
+Both versions are in [results/real_notation.json](results/real_notation.json). We release run 6 because it
+reads bills the way real pharmacies print them.
+
+¹ Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia and Urdu, localized by
 Adaptive Data and kept only if our verifier confirmed the same numbers and medicines. Most "asks" here are
-spelling confirmations of transliterated brand names; accepting the suggestion gives the correct card in
-173 of 272 cases ([results/lang_one_tap.json](results/lang_one_tap.json)).
-³ Counted per prescription; "correct" needs every medicine and dose right. Both systems ask on 25 of 27.
-The two confident answers say "not in our data" for an OCR-misread name (e.g. "Remdesinir") and miss the
-other medicines; they claim no saving ([results/real_rx27.json](results/real_rx27.json)).
+spelling confirmations of transliterated brand names.
+² Counted per prescription; "correct" needs every medicine and dose right. OCR misses most handwriting, so
+the app asks rather than guesses ([results/real_rx27.json](results/real_rx27.json)).
 
 **Other findings**
 
-- **Thinking is not a substitute for fine-tuning.** The untuned model with reasoning on answered only 11 of
-  100 clean messages within 4,096 tokens, at about 69 s each; DawaSaathi answers 96 of 100 in about 80
-  tokens ([results/reasoning_baseline.json](results/reasoning_baseline.json)).
-- **Real handwriting is the hard case.** On 27 real handwritten Indian prescriptions, fine-tuning nearly
-  doubles the medicines found (17 → 32 of 73), but OCR still misses most handwriting, so the app asks on 25
-  of 27. We found no public set of real Indian pharmacy bills; every real Indian prescription we could find
-  and read is in this test.
-- **Run history.** Run 3 (documents), run 4 (+ realistic prescriptions, + Adaptive Data rephrasings) and
-  run 5 (+ ten languages) are compared in [results/run4_vs_run5.txt](results/run4_vs_run5.txt). Run 4 cut
-  confident errors on realistic prescriptions from 11.3% to 0%; run 5 matched run 4 and is the release.
+- **Fine-tuning beat prompting and thinking.**
+  - Four worked examples in the prompt made the untuned model worse (72.3% vs 82.3% correct on clean text).
+  - With reasoning on, it answered only 11 of 100 clean messages within 4,096 tokens, at about 69 s each
+    ([results/reasoning_baseline.json](results/reasoning_baseline.json)).
+- **Quantisation is free.** The 2.6 GB Q4_K_M GGUF gave the same outcome as the full model on 118 of 120
+  messages, at about 40 s per bill on a 4-core CPU.
+- **Training curves.** Validation loss falls from 0.025 to 0.013 by step 96, then rises slightly to 0.014 in
+  the last epoch ([results/training_curves.png](results/training_curves.png)).
 
 ## How Adaption was used
 
 | Tool | What we did | What we learned |
 |---|---|---|
 | **Adaptive Data** | Rephrased training messages; localized them into 10 Indian languages (Localize, and Translate for Odia/Urdu) | It changed facts in about half of rephrased rows and sometimes mixed scripts, so every row passes [our verifier](dawasaathi/adaptive_verify.py) (same numbers, same medicines, right script) and labels always come from our facts |
-| **AutoScientist** | Trained all five runs (Gemma-4-31B, then Qwen3.5-4B). In runs 4 and 5 it searched the hyperparameters over 3 iterations each; job IDs and configs in [results/autoscientist_runs.json](results/autoscientist_runs.json) | Run 5 (job `7554b270`) picked LoRA r16 on all linear layers, 3 epochs, lr 1e-4; eval loss 0.031 → 0.019. Its win rate is judged on each run's own data, so we chose the release by our fixed held-out tests |
+| **AutoScientist** | Trained all six runs (Gemma-4-31B, then Qwen3.5-4B). In runs 4–6 it searched the hyperparameters over 3 iterations each; job IDs and configs in [results/autoscientist_runs.json](results/autoscientist_runs.json) | Run 6 (job `2c58e1c1`) picked LoRA r32/α64 on all linear layers, 4 epochs, lr 1.5e-4. Its win rate is an AI judge on each run's own data and varies between runs, so we chose the release by our fixed held-out tests |
 | **Visualize** | Explored the training data by style and source | Dashboard screenshots and notes in [results/visualize/](results/visualize/) |
 
 ## Data
@@ -116,10 +139,12 @@ Reproduce the scores from saved predictions:
 
 ```bash
 python -m dawasaathi.report                           # clean, typos, photos, PDF, challenge
-python -m dawasaathi.gold_eval score preds/run5/run5_val_rx2_clean.jsonl preds/run5/run5_val_rx2_photo.jsonl
-python -m dawasaathi.real_eval score preds/run5/run5_real_rx.jsonl
-python -m dawasaathi.lang_eval preds/run5/run5_val_lang.jsonl
-python -m dawasaathi.bills_eval score preds/run5/run5_real_bills.jsonl preds/run5/run5_real_bills_holdout.jsonl
+python -m dawasaathi.notation_eval score              # synthetic sets in real notation, base/run 5/run 6
+python -m dawasaathi.bills_eval score preds/run6/run6_real_bills.jsonl preds/run6/run6_real_bills_holdout.jsonl
+python -m dawasaathi.stats                            # confidence intervals and paired tests
+python -m dawasaathi.gold_eval score preds/run6/run6_val_rx2_clean.jsonl preds/run6/run6_val_rx2_photo.jsonl
+python -m dawasaathi.real_eval score preds/run6/run6_real_rx.jsonl
+python -m dawasaathi.figures                          # figures
 ```
 
 Predictions are produced on a free Kaggle GPU by the scripts in [kaggle/](kaggle/).
@@ -144,6 +169,9 @@ Predictions are produced on a free Kaggle GPU by the scripts in [kaggle/](kaggle
 - Card translations other than Hindi and English are machine-assisted and back-translation checked, not
   reviewed by native speakers ([review](release/CARD_TRANSLATIONS_REVIEW.md)).
 - Prices on training bills are generated; brand compositions and official prices are real.
+- Both real-invoice test sets come from one public dataset of distributor invoices from one region, and some
+  distributors appear in both; retail chemist receipts are untested.
+- 4.0% of synthetic bill photos are confidently wrong (OCR drops or merges lines).
 
 ## Credits
 
