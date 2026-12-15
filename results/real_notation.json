@@ -1,0 +1,238 @@
+{
+ "val300": {
+  "base": {
+   "original": {
+    "correct": 82.3,
+    "asked": 11.3,
+    "wrong": 6.3,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 75.0,
+    "asked": 10.0,
+    "wrong": 15.0,
+    "n": 300
+   }
+  },
+  "run5": {
+   "original": {
+    "correct": 95.7,
+    "asked": 4.3,
+    "wrong": 0.0,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 73.7,
+    "asked": 26.0,
+    "wrong": 0.3,
+    "n": 300
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 92.0,
+    "asked": 5.0,
+    "wrong": 3.0,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 95.3,
+    "asked": 4.3,
+    "wrong": 0.3,
+    "n": 300
+   }
+  }
+ },
+ "val300_noisy": {
+  "base": {
+   "original": {
+    "correct": 61.7,
+    "asked": 30.3,
+    "wrong": 8.0,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 57.3,
+    "asked": 29.7,
+    "wrong": 13.0,
+    "n": 300
+   }
+  },
+  "run5": {
+   "original": {
+    "correct": 72.0,
+    "asked": 27.7,
+    "wrong": 0.3,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 57.3,
+    "asked": 41.7,
+    "wrong": 1.0,
+    "n": 300
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 68.0,
+    "asked": 29.3,
+    "wrong": 2.7,
+    "n": 300
+   },
+   "real_notation": {
+    "correct": 73.0,
+    "asked": 26.3,
+    "wrong": 0.7,
+    "n": 300
+   }
+  }
+ },
+ "val_pdf": {
+  "base": {
+   "original": {
+    "correct": 83.3,
+    "asked": 8.3,
+    "wrong": 8.3,
+    "n": 120
+   },
+   "real_notation": {
+    "correct": 82.5,
+    "asked": 6.7,
+    "wrong": 10.8,
+    "n": 120
+   }
+  },
+  "run5": {
+   "original": {
+    "correct": 96.7,
+    "asked": 3.3,
+    "wrong": 0.0,
+    "n": 120
+   },
+   "real_notation": {
+    "correct": 40.8,
+    "asked": 59.2,
+    "wrong": 0.0,
+    "n": 120
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 88.3,
+    "asked": 2.5,
+    "wrong": 9.2,
+    "n": 120
+   },
+   "real_notation": {
+    "correct": 97.5,
+    "asked": 2.5,
+    "wrong": 0.0,
+    "n": 120
+   }
+  }
+ },
+ "val_lang": {
+  "base": {
+   "original": {
+    "correct": 72.0,
+    "asked": 20.7,
+    "wrong": 7.3,
+    "n": 1351
+   },
+   "real_notation": {
+    "correct": 69.9,
+    "asked": 20.6,
+    "wrong": 9.5,
+    "n": 1351
+   }
+  },
+  "run5": {
+   "original": {
+    "correct": 78.7,
+    "asked": 20.1,
+    "wrong": 1.2,
+    "n": 1351
+   },
+   "real_notation": {
+    "correct": 65.5,
+    "asked": 33.3,
+    "wrong": 1.2,
+    "n": 1351
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 69.1,
+    "asked": 28.0,
+    "wrong": 3.0,
+    "n": 1351
+   },
+   "real_notation": {
+    "correct": 70.6,
+    "asked": 28.1,
+    "wrong": 1.3,
+    "n": 1351
+   }
+  }
+ },
+ "val_photo_v5": {
+  "run5": {
+   "original": {
+    "correct": 83.8,
+    "asked": 14.5,
+    "wrong": 1.7,
+    "n": 173
+   },
+   "real_notation": {
+    "correct": 50.9,
+    "asked": 46.8,
+    "wrong": 2.3,
+    "n": 173
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 81.5,
+    "asked": 12.1,
+    "wrong": 6.4,
+    "n": 173
+   },
+   "real_notation": {
+    "correct": 86.7,
+    "asked": 9.2,
+    "wrong": 4.0,
+    "n": 173
+   }
+  }
+ },
+ "val_photo_b_v5": {
+  "run5": {
+   "original": {
+    "correct": 85.0,
+    "asked": 11.6,
+    "wrong": 3.5,
+    "n": 173
+   },
+   "real_notation": {
+    "correct": 51.4,
+    "asked": 45.7,
+    "wrong": 2.9,
+    "n": 173
+   }
+  },
+  "run6": {
+   "original": {
+    "correct": 84.4,
+    "asked": 9.2,
+    "wrong": 6.4,
+    "n": 173
+   },
+   "real_notation": {
+    "correct": 89.0,
+    "asked": 6.9,
+    "wrong": 4.0,
+    "n": 173
+   }
+  }
+ }
+}

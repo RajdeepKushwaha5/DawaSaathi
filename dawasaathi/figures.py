@@ -1,6 +1,7 @@
 """Figures for the model card and report.
 
-  results/training_curves.png   train vs validation loss for runs 2 and 3 (overfitting check)
+  results/training_curves.png   train vs validation loss for runs 5 and 6 (overfitting check)
+  results/real_bills.png        held-out real invoices: lines read right and bills fully correct, with 95% CIs
   results/headline.png          "confidently wrong" rate with 95% CIs, per system, on clean text and fresh photos
 
 Usage: python -m dawasaathi.figures   (after python -m dawasaathi.report)
@@ -19,8 +20,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 TRAIN, EVAL = "#257de0", "#f47230"          # categorical slots 1-2 (validated pair)
 BAR = "#257de0"
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-RUNS = {"Run 3 (clean + photo/PDF OCR + typos)": "models/run3/trainer_state.json",
-        "Run 5, final (+ prescriptions, rephrasings, 10 languages)": "results/run5/trainer_state.json"}
+RUNS = {"Run 5 (prescriptions, rephrasings, 10 languages)": "results/run5/trainer_state.json",
+        "Run 6, final (+ real invoice layouts and notation)": "results/run6/trainer_state.json"}
+REAL_BILLS = (("Qwen3.5-4B, untuned", "base"), ("DawaSaathi run 5", "run5"), ("DawaSaathi run 6 (final)", "run6"))
 HEADLINE = {
     "Clean text (300 held-out)": [
         ("Gemma-4-31B, end-to-end", "Gemma-4-31B end-to-end (base)"),
@@ -61,7 +63,7 @@ def training_curves(out: Path) -> None:
         style(ax)
     axes[0].set_ylabel("loss", color=MUTED, fontsize=9)
     axes[0].legend(frameon=False, fontsize=9, labelcolor=INK)
-    fig.suptitle("Validation loss keeps falling with training loss: no overfitting",
+    fig.suptitle("Validation loss falls with training loss; in run 6 it flattens after step 96 and ticks up slightly in the last epoch",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)
@@ -90,11 +92,41 @@ def headline(results: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def real_bills(significance: dict, out: Path) -> None:
+    """Held-out real pharmacy invoices: lines read right and bills fully correct, with 95% CIs."""
+    held = significance["real_bills_holdout"]
+    panels = (("Medicine lines read right (77 lines)", "lines_right", "lines_right_ci95"),
+              ("Bills fully correct (33 bills)", "bills_correct", "bills_correct_ci95"))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    names = [n for n, _ in REAL_BILLS]
+    for ax, (title, key, ci_key) in zip(axes, panels):
+        values = [100 * held[m][key][0] / held[m][key][1] for _, m in REAL_BILLS]
+        lows = [100 * held[m][ci_key][0] for _, m in REAL_BILLS]
+        highs = [100 * held[m][ci_key][1] for _, m in REAL_BILLS]
+        errors = [[v - lo for v, lo in zip(values, lows)], [hi - v for v, hi in zip(values, highs)]]
+        ax.bar(range(len(names)), values, color=BAR, width=0.6, yerr=errors, ecolor=MUTED, capsize=3)
+        for i, (v, hi, m) in enumerate(zip(values, highs, (m for _, m in REAL_BILLS))):
+            right, total = held[m][key]
+            ax.annotate(f"{right}/{total}", (i, hi), textcoords="offset points", xytext=(0, 4),
+                        ha="center", fontsize=9, color=INK)
+        ax.set_xticks(range(len(names)), names, rotation=15, ha="right", fontsize=8.5, color=INK)
+        ax.set_title(title, color=INK, fontsize=10, loc="left")
+        ax.set_ylim(0, 100)
+        style(ax)
+    axes[0].set_ylabel("% (higher is better)", color=MUTED, fontsize=9)
+    fig.suptitle("Real Indian pharmacy invoices, held out (labelled from the images; bars show 95% CI)",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(out, dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     out = Path("results")
     training_curves(out / "training_curves.png")
     headline(json.load(open(out / "results.json", encoding="utf-8")), out / "headline.png")
-    print("wrote results/training_curves.png, results/headline.png")
+    real_bills(json.load(open(out / "significance.json", encoding="utf-8")), out / "real_bills.png")
+    print("wrote results/training_curves.png, results/headline.png, results/real_bills.png")
 
 
 if __name__ == "__main__":

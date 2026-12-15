@@ -44,3 +44,5 @@ release_out/**/*.gguf
 release_out/**/*.safetensors
 release_out/**/merged/
 data/run6/train.*
+preds/**/*_rnmerged.jsonl
+release_out/

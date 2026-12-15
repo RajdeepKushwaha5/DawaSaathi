@@ -11,6 +11,7 @@ version is hidden.
 
 Usage:
   python -m dawasaathi.notation_eval inputs     # writes kaggle/eval-inputs/<set>_rn_inputs.jsonl (changed rows only)
+  python -m dawasaathi.notation_eval score      # writes results/real_notation.json
 """
 
 from __future__ import annotations
@@ -70,11 +71,61 @@ def merge(full: Path, rn: Path, out: Path) -> Path:
     return out
 
 
+# Predictions on the original sets that live outside preds/<tag>/<tag>_<set>.jsonl (older eval runs).
+FULL_PREDS = {
+    ("base", "val300"): Path("preds/dawasaathi-reader-eval-base-v2/base_val300.jsonl"),
+    ("base", "val300_noisy"): Path("preds/dawasaathi-reader-eval-base-v2/base_val300_noisy.jsonl"),
+    ("base", "val_pdf"): Path("preds/docs-base/base_val_pdf.jsonl"),
+    ("base", "val_lang"): Path("preds/lang_base/base_val_lang.jsonl"),
+}
+
+
+def _sources(*input_files: Path) -> dict[str, str]:
+    """The user message each test id showed the model (later files override earlier ones)."""
+    out: dict[str, str] = {}
+    for f in input_files:
+        out |= {r["id"]: r["prompt"].rsplit(USER_MARK, 1)[1] for r in map(json.loads, f.open(encoding="utf-8"))}
+    return out
+
+
+def _percent(outs: dict[str, str]) -> dict:
+    from collections import Counter
+    c, n = Counter(outs.values()), len(outs)
+    return {k: round(100 * c[k] / n, 1) for k in ("correct", "asked", "wrong")} | {"n": n}
+
+
+def score(models: tuple[str, ...] = ("base", "run5", "run6"), out: Path = Path("results/real_notation.json")) -> dict:
+    """correct/asked/wrong % on each set, as originally written and with the real pack notation, per model."""
+    from . import lang_eval
+    from .report import outcomes
+    refs = {r["id"]: r for r in map(json.loads, VAL.open(encoding="utf-8"))}
+    table: dict = {}
+    for tag in models:
+        for name in SETS:
+            full = FULL_PREDS.get((tag, name), Path(f"preds/{tag}/{tag}_{name}.jsonl"))
+            rn = Path(f"preds/{tag}/{tag}_{name}_rn.jsonl")
+            if not (full.exists() and rn.exists()):
+                continue
+            merged = merge(full, rn, Path(f"preds/{tag}/{tag}_{name}_rnmerged.jsonl"))
+            if name == "val_lang":                 # ids are "<val id>@<lang>-<variant>"; grounded on the shown message
+                orig_src = _sources(INPUTS / "val_lang_inputs.jsonl")
+                rn_src = _sources(INPUTS / "val_lang_inputs.jsonl", INPUTS / "val_lang_rn_inputs.jsonl")
+                versions = (("original", lang_eval.score(full, refs, orig_src)),
+                            ("real_notation", lang_eval.score(merged, refs, rn_src)))
+            else:
+                versions = (("original", outcomes(refs, full, "neuro")),
+                            ("real_notation", outcomes(refs, merged, "neuro")))
+            for version, outs in versions:
+                table.setdefault(name, {}).setdefault(tag, {})[version] = _percent(outs)
+    out.write_text(json.dumps(table, indent=1), encoding="utf-8")
+    return table
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("inputs",))
-    parser.parse_args(argv)
-    print(build())
+    parser.add_argument("command", choices=("inputs", "score"))
+    args = parser.parse_args(argv)
+    print(build() if args.command == "inputs" else json.dumps(score(), indent=1))
 
 
 if __name__ == "__main__":

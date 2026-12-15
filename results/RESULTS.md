@@ -36,6 +36,12 @@
 | FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5 | 173 | 85.0 [79.8–90.2] | 11.6 | **3.5** [1.2–6.4] |
 | PDF: Qwen3.5-4B RUN 5 | 120 | 96.7 [93.3–99.2] | 3.3 | **0.0** [0.0–0.0] |
 | CHALLENGE: Qwen3.5-4B RUN 5 | 10 | 80.0 [50.0–100.0] | 20.0 | **0.0** [0.0–0.0] |
+| Qwen3.5-4B RUN 6 | 300 | 92.0 [89.0–95.0] | 5.0 | **3.0** [1.3–5.0] |
+| NOISY: Qwen3.5-4B RUN 6 | 300 | 68.0 [62.7–73.0] | 29.3 | **2.7** [1.0–4.7] |
+| PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6 | 173 | 81.5 [75.7–87.3] | 12.1 | **6.4** [2.9–9.8] |
+| FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6 | 173 | 84.4 [79.2–89.6] | 9.2 | **6.4** [2.9–10.4] |
+| PDF: Qwen3.5-4B RUN 6 | 120 | 88.3 [82.5–94.2] | 2.5 | **9.2** [4.2–15.0] |
+| CHALLENGE: Qwen3.5-4B RUN 6 | 10 | 90.0 [70.0–100.0] | 10.0 | **0.0** [0.0–0.0] |
 
 Per style (correct / asked / wrong %):
 
@@ -75,3 +81,9 @@ Per style (correct / asked / wrong %):
 - FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 5: bill (n=120): 88/11/2; prescription (n=53): 79/13/8
 - PDF: Qwen3.5-4B RUN 5: bill (n=120): 97/3/0
 - CHALLENGE: Qwen3.5-4B RUN 5: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 0/100/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 0/100/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0
+- Qwen3.5-4B RUN 6: bill (n=120): 91/2/7; hindi (n=55): 91/7/2; hinglish (n=72): 92/8/0; prescription (n=53): 96/4/0
+- NOISY: Qwen3.5-4B RUN 6: bill (n=120): 64/31/5; hindi (n=55): 71/26/4; hinglish (n=72): 72/28/0; prescription (n=53): 68/32/0
+- PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6: bill (n=120): 83/10/7; prescription (n=53): 77/17/6
+- FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6: bill (n=120): 86/8/6; prescription (n=53): 81/11/8
+- PDF: Qwen3.5-4B RUN 6: bill (n=120): 88/2/9
+- CHALLENGE: Qwen3.5-4B RUN 6: antibiotic-bill (n=1): 100/0/0; bill-gst (n=1): 100/0/0; bill-overcharge (n=1): 100/0/0; pan-ec (n=1): 100/0/0; rx-shorthand (n=1): 100/0/0; rx-tds (n=1): 0/100/0; thyroid (n=1): 100/0/0; unknown-brand (n=1): 100/0/0; voice-devanagari (n=1): 100/0/0; voice-hinglish (n=1): 100/0/0

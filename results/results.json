@@ -1780,5 +1780,299 @@
         "wrong": 0.0
       }
     }
+  },
+  "Qwen3.5-4B RUN 6": {
+    "n": 300,
+    "correct": {
+      "pct": 92.0,
+      "ci95": [
+        89.0,
+        95.0
+      ]
+    },
+    "asked": {
+      "pct": 5.0,
+      "ci95": [
+        2.7,
+        7.7
+      ]
+    },
+    "wrong": {
+      "pct": 3.0,
+      "ci95": [
+        1.3,
+        5.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 90.8,
+        "asked": 2.5,
+        "wrong": 6.7
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 90.9,
+        "asked": 7.3,
+        "wrong": 1.8
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 91.7,
+        "asked": 8.3,
+        "wrong": 0.0
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 96.2,
+        "asked": 3.8,
+        "wrong": 0.0
+      }
+    }
+  },
+  "NOISY: Qwen3.5-4B RUN 6": {
+    "n": 300,
+    "correct": {
+      "pct": 68.0,
+      "ci95": [
+        62.7,
+        73.0
+      ]
+    },
+    "asked": {
+      "pct": 29.3,
+      "ci95": [
+        24.0,
+        34.0
+      ]
+    },
+    "wrong": {
+      "pct": 2.7,
+      "ci95": [
+        1.0,
+        4.7
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 64.2,
+        "asked": 30.8,
+        "wrong": 5.0
+      },
+      "hindi": {
+        "n": 55,
+        "correct": 70.9,
+        "asked": 25.5,
+        "wrong": 3.6
+      },
+      "hinglish": {
+        "n": 72,
+        "correct": 72.2,
+        "asked": 27.8,
+        "wrong": 0.0
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 67.9,
+        "asked": 32.1,
+        "wrong": 0.0
+      }
+    }
+  },
+  "PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6": {
+    "n": 173,
+    "correct": {
+      "pct": 81.5,
+      "ci95": [
+        75.7,
+        87.3
+      ]
+    },
+    "asked": {
+      "pct": 12.1,
+      "ci95": [
+        7.5,
+        16.8
+      ]
+    },
+    "wrong": {
+      "pct": 6.4,
+      "ci95": [
+        2.9,
+        9.8
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 83.3,
+        "asked": 10.0,
+        "wrong": 6.7
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 77.4,
+        "asked": 17.0,
+        "wrong": 5.7
+      }
+    }
+  },
+  "FRESH PHOTO, PP-OCRv5 OCR: Qwen3.5-4B RUN 6": {
+    "n": 173,
+    "correct": {
+      "pct": 84.4,
+      "ci95": [
+        79.2,
+        89.6
+      ]
+    },
+    "asked": {
+      "pct": 9.2,
+      "ci95": [
+        5.2,
+        13.3
+      ]
+    },
+    "wrong": {
+      "pct": 6.4,
+      "ci95": [
+        2.9,
+        10.4
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 85.8,
+        "asked": 8.3,
+        "wrong": 5.8
+      },
+      "prescription": {
+        "n": 53,
+        "correct": 81.1,
+        "asked": 11.3,
+        "wrong": 7.5
+      }
+    }
+  },
+  "PDF: Qwen3.5-4B RUN 6": {
+    "n": 120,
+    "correct": {
+      "pct": 88.3,
+      "ci95": [
+        82.5,
+        94.2
+      ]
+    },
+    "asked": {
+      "pct": 2.5,
+      "ci95": [
+        0.0,
+        5.8
+      ]
+    },
+    "wrong": {
+      "pct": 9.2,
+      "ci95": [
+        4.2,
+        15.0
+      ]
+    },
+    "by_style": {
+      "bill": {
+        "n": 120,
+        "correct": 88.3,
+        "asked": 2.5,
+        "wrong": 9.2
+      }
+    }
+  },
+  "CHALLENGE: Qwen3.5-4B RUN 6": {
+    "n": 10,
+    "correct": {
+      "pct": 90.0,
+      "ci95": [
+        70.0,
+        100.0
+      ]
+    },
+    "asked": {
+      "pct": 10.0,
+      "ci95": [
+        0.0,
+        30.0
+      ]
+    },
+    "wrong": {
+      "pct": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_style": {
+      "antibiotic-bill": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-gst": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "bill-overcharge": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "pan-ec": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-shorthand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "rx-tds": {
+        "n": 1,
+        "correct": 0.0,
+        "asked": 100.0,
+        "wrong": 0.0
+      },
+      "thyroid": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "unknown-brand": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-devanagari": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      },
+      "voice-hinglish": {
+        "n": 1,
+        "correct": 100.0,
+        "asked": 0.0,
+        "wrong": 0.0
+      }
+    }
   }
 }
