@@ -104,7 +104,8 @@ def _synthetic(models: Sequence[str]) -> dict:
 
 def main(out: Path = Path("results/significance.json")) -> None:
     models = ("base", "run5", "run6")                 # the last one is compared with each of the others
-    table = {"real_bills_holdout": _bills(models, "holdout"), "real_bills_dev": _bills(models, "dev"),
+    bill_models = ("base", "run5", "qwen397b", "run6")  # + Qwen3.5-397B on Adaption, same prompt, thinking off
+    table = {"real_bills_holdout": _bills(bill_models, "holdout"), "real_bills_dev": _bills(bill_models, "dev"),
              "real_notation": _synthetic(models)}
     out.write_text(json.dumps(table, indent=1), encoding="utf-8")
     print(json.dumps(table, indent=1))

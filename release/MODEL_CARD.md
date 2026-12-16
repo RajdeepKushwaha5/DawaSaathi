@@ -49,15 +49,24 @@ runs on a laptop CPU in about 40 seconds per bill.
 
 On **33 real Indian pharmacy invoices it never saw** (a public dataset, labelled by us from the images):
 
-| | Qwen3.5-4B untuned | DawaSaathi run 5 | **DawaSaathi run 6 (this model)** |
-|---|---|---|---|
-| Medicine lines read right | 16 / 77 (21%) [7–36] | 3 / 77 (4%) [0–9] | **55 / 77 (71%) [53–86]** |
-| Bills fully correct | 2 / 33 [2–20%] | 0 / 33 [0–10%] | **12 / 33 [22–53%]** |
-| Bills confidently wrong | 14 / 33 | 9 / 33 | **6 / 33** |
+| | Qwen3.5-4B untuned | DawaSaathi run 5 | Qwen3.5-397B (~100× larger) | **DawaSaathi run 6 (this model, 4B)** |
+|---|---|---|---|---|
+| Medicine lines read right | 16 / 77 (21%) [7–36] | 3 / 77 (4%) [0–9] | 53 / 77 (69%) [50–84] | **55 / 77 (71%) [53–86]** |
+| Bills fully correct | 2 / 33 [2–20%] | 0 / 33 [0–10%] | 12 / 33 [22–53%] | **12 / 33 [22–53%]** |
+| Bills confidently wrong | 14 / 33 | 9 / 33 | 5 / 33 | **6 / 33** |
+
+**A model that runs on a laptop CPU matches one about 100 times larger on real invoices.** Qwen3.5-397B was
+called through Adaption's own inference API with the same prompt, thinking off and temperature 0, and scored
+by the same code.
 
 95% confidence intervals in brackets (Wilson for bills; for lines, a bootstrap that resamples whole bills).
-Run 6 vs untuned, bills fully correct: exact McNemar p = 0.006 (11 bills only run 6 got right, 1 only the
-untuned model got right). Run 6 vs run 5: p = 0.0005.
+Exact McNemar tests on "bill fully correct":
+- **vs untuned:** p = 0.006 (11 bills only run 6 got right, 1 only the untuned model got right).
+- **vs run 5:** p = 0.0005.
+- **vs Qwen3.5-397B:** a tie, p = 1.0 (3 bills each).
+
+On the 33 dev invoices, run 6 was confidently wrong on 2 bills and the 397B model on 10. Those bills shaped
+run 6's training data, though, so we count only the held-out tie as evidence.
 
 ![Real invoices](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/real_bills.png)
 

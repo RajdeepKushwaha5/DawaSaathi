@@ -22,7 +22,8 @@ BAR = "#257de0"
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 RUNS = {"Run 5 (prescriptions, rephrasings, 10 languages)": "results/run5/trainer_state.json",
         "Run 6, final (+ real invoice layouts and notation)": "results/run6/trainer_state.json"}
-REAL_BILLS = (("Qwen3.5-4B, untuned", "base"), ("DawaSaathi run 5", "run5"), ("DawaSaathi run 6 (final)", "run6"))
+REAL_BILLS = (("Qwen3.5-4B, untuned", "base"), ("DawaSaathi run 5", "run5"),
+              ("Qwen3.5-397B (~100x larger)", "qwen397b"), ("DawaSaathi run 6 (final, 4B)", "run6"))
 HEADLINE = {
     "Clean text (300 held-out)": [
         ("Gemma-4-31B, end-to-end", "Gemma-4-31B end-to-end (base)"),
@@ -97,7 +98,7 @@ def real_bills(significance: dict, out: Path) -> None:
     held = significance["real_bills_holdout"]
     panels = (("Medicine lines read right (77 lines)", "lines_right", "lines_right_ci95"),
               ("Bills fully correct (33 bills)", "bills_correct", "bills_correct_ci95"))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.9), sharey=True)
     names = [n for n, _ in REAL_BILLS]
     for ax, (title, key, ci_key) in zip(axes, panels):
         values = [100 * held[m][key][0] / held[m][key][1] for _, m in REAL_BILLS]
