@@ -46,11 +46,16 @@ Every test message ends as exactly one of: **correct**, **asked the user**, or *
 **Real Indian pharmacy invoices it never saw** (33 held-out GST invoices from a public dataset, labelled by us
 from the images, labelled only after run 6's training data was frozen). 95% confidence intervals in brackets.
 
-| | Untuned Qwen3.5-4B | DawaSaathi run 5 | **DawaSaathi run 6 (release)** |
-|---|---|---|---|
-| Medicine lines read right | 16 / 77 [7–36%] | 3 / 77 [0–9%] | **55 / 77 [53–86%]** |
-| Bills fully correct | 2 / 33 | 0 / 33 | **12 / 33** (vs untuned: exact McNemar p = 0.006) |
-| Bills confidently wrong | 14 / 33 | 9 / 33 | **6 / 33** |
+| | Untuned Qwen3.5-4B | DawaSaathi run 5 | Qwen3.5-397B (~100× larger) | **DawaSaathi run 6 (release, 4B)** |
+|---|---|---|---|---|
+| Medicine lines read right | 16 / 77 [7–36%] | 3 / 77 [0–9%] | 53 / 77 [50–84%] | **55 / 77 [53–86%]** |
+| Bills fully correct | 2 / 33 | 0 / 33 | 12 / 33 | **12 / 33** (vs untuned: exact McNemar p = 0.006) |
+| Bills confidently wrong | 14 / 33 | 9 / 33 | 5 / 33 | **6 / 33** |
+
+**A 4B model that runs on a laptop CPU matches one about 100 times larger on real pharmacy invoices.**
+Qwen3.5-397B was called through Adaption's inference API with the same prompt, thinking off and temperature
+0 (`preds/qwen397b/`). The held-out comparison is a tie: 3 bills only run 6 got right, 3 only the 397B
+model got right, p = 1.0.
 
 ![Real invoices](results/real_bills.png)
 
