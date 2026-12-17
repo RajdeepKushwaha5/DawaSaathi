@@ -55,7 +55,8 @@ dataset). Every model gets the same OCR text and the same prompt, and the same c
 - **Held-out, 33 bills:** labelled after run 6's training data was frozen.
 - **Blind, 68 bills:** a fresh random sample from a part of the dataset we had never opened. The
   [protocol](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/data/real/BLIND_PROTOCOL.md) was
-  committed first, then the labels' SHA-256, and only then was any model run.
+  committed first, then the labels' SHA-256, and only then was any model run. A person then checked every
+  label against its image, without seeing any model output: 95 of 95 confirmed, 0 corrections.
 
 | Medicine lines read right | Held-out (77 lines) | Blind (125 lines) | Both (202 lines) |
 |---|---|---|---|

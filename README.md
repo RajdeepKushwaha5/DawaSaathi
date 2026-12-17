@@ -47,7 +47,8 @@ Every test message ends as exactly one of: **correct**, **asked the user**, or *
 
 - **Held-out, 33 bills:** labelled after run 6's training data was frozen.
 - **Blind, 68 bills:** a fresh random sample. The [protocol](data/real/BLIND_PROTOCOL.md) and then the labels'
-  SHA-256 were committed before any model saw these bills.
+  SHA-256 were committed before any model saw these bills. A person checked every label against its image
+  (blind to model output): 0 corrections.
 
 Every model gets the same OCR text and prompt; the hosted ones run through Adaption's inference API with
 thinking off and temperature 0 (`preds/hosted/`, `preds/qwen397b/`).

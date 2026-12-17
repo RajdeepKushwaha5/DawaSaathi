@@ -45,3 +45,9 @@ the results are reported whatever they are.
   - `bills_blind_excluded.jsonl` a83af7d661096015ff0c00a6a81ba4cdebd3f43ef5716940bbce7359c3d5e6a2
 - A person then checks every label against its image **without seeing any model's answers**. Every correction
   is listed, and results are reported on both the frozen draft labels and the checked labels.
+
+## Human check (2026-12-17, before any result was shown to the checker)
+
+A person compared every one of the 95 labels and exclusions with its bill image on a page that showed no
+model output (`bills_blind_human_check.json`). **All 95 were confirmed; no label needed a correction**, so
+the frozen labels (SHA-256 above) are the checked labels and every reported result stands unchanged.
