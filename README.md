@@ -72,6 +72,13 @@ thinking off and temperature 0 (`preds/hosted/`, `preds/qwen397b/`).
   no difference is significant on either set: first on the held-out set, third on the blind set.
 - **Weak point:** run 6 lists more products that are not in the label (16 on the blind set vs 4 for the 397B).
 
+**Why it matters, measured on the same real bills** (`python -m dawasaathi.impact`, on the hand
+labels of all 134 real invoices). Of the 173 tablet and capsule lines our catalogue recognises, **120 (69%) have
+an identical Jan Aushadhi generic** (same salts, strengths, form and release). That generic is a **median 72.5%
+cheaper** than the brand's listed price, and 89% of them cost at least half less. Even against the wholesale
+price the chemist paid on these invoices, it is a median 64.7% cheaper. Reading the bill right is what unlocks
+that saving, which is why the reader is evaluated on real bills.
+
 **End to end: is the final answer right, not just the reading?** The family sees a verdict (exact Jan
 Aushadhi generic or none, and whether the price is above the NPPA ceiling), not JSON. For each real bill we
 ran the rules engine on the labels and on the model's reading, and compared the verdicts

@@ -87,6 +87,13 @@ Bills fully correct / asked / confidently wrong on the blind set (68 bills): unt
 model and is confidently wrong less often. Its weak point: it lists more products that are not in the label
 (16 on the blind set vs 4 for the 397B model).
 
+**Why it matters, measured on the same real bills** (`python -m dawasaathi.impact`, on the hand
+labels of all 134 real invoices). Of the 173 tablet and capsule lines our catalogue recognises, **120 (69%) have
+an identical Jan Aushadhi generic** (same salts, strengths, form and release). That generic is a **median 72.5%
+cheaper** than the brand's listed price, and 89% of them cost at least half less. Even against the wholesale
+price the chemist paid on these invoices, it is a median 64.7% cheaper. Reading the bill right is what unlocks
+that saving, which is why the reader is evaluated on real bills.
+
 **End to end: is the final answer right, not just the reading?** The family sees a verdict (exact Jan
 Aushadhi generic or none, and whether the price is above the NPPA ceiling), not JSON. For each real bill we
 ran the rules engine on the labels and on the model's reading, and compared the verdicts
@@ -317,6 +324,7 @@ python -m dawasaathi.notation_eval score   # real-notation table → results/rea
 python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_holdout.jsonl   # real invoices, held-out
 python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_blind.jsonl      # real invoices, blind
 python -m dawasaathi.bills_e2e preds/run6/run6_real_bills_blind.jsonl           # final verdicts vs labels
+python -m dawasaathi.impact           # Jan Aushadhi matches and savings on the real bills → results/impact.json
 python -m dawasaathi.stats            # confidence intervals and paired tests → results/significance.json
 python -m dawasaathi.figures          # figures in this card
 ```

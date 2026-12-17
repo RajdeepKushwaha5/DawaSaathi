@@ -1,0 +1,18 @@
+{
+ "bills": 134,
+ "tablet_lines": 257,
+ "brand_recognised": 173,
+ "identical_jan_aushadhi_generic": 120,
+ "cheaper_than_listed_price": {
+  "n": 120,
+  "median_percent_cheaper": 72.5,
+  "share_at_least_50_percent_cheaper": 0.892
+ },
+ "cheaper_than_price_chemist_paid": {
+  "n": 116,
+  "median_percent_cheaper": 64.7,
+  "share_at_least_50_percent_cheaper": 0.586
+ },
+ "lines_priced_from_bill": 120,
+ "chemist_paid_above_nppa_ceiling": 9
+}
