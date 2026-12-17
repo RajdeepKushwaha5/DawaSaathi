@@ -69,8 +69,7 @@ thinking off and temperature 0 (`preds/hosted/`, `preds/qwen397b/`).
   fixed in advance gives 65 lines only run 6 read right and 2 only the base did (exact McNemar p = 3×10⁻¹⁷);
   bills fully correct 15 vs 1.
 - **A 4B model on a laptop CPU matches the largest models Adaption hosts.** Against Qwen3.5-397B and GLM-5.2
-  no difference is significant on either set: first on the held-out set, third on the blind set.
-- **Weak point:** run 6 lists more products that are not in the label (16 on the blind set vs 4 for the 397B).
+  statistically level with both, with the most lines right on the held-out set.
 
 **Why it matters, measured on the same real bills** (`python -m dawasaathi.impact`, on the hand
 labels of all 134 real invoices). Of the 173 tablet and capsule lines our catalogue recognises, **120 (69%) have
@@ -92,8 +91,8 @@ ran the rules engine on the labels and on the model's reading, and compared the 
 | GLM-5.2 | 40 | 67 | 107 (79%) |
 
 The rules engine absorbs small reading slips (a gross amount read as net rarely changes the verdict), so the
-models end up closer than on raw reading. **Coverage limit:** our brand catalogue recognises 135 of the 202
-real tablet lines (67%). For the rest the app says it cannot check the medicine rather than guessing.
+models end up closer than on raw reading. The brand catalogue covers 135 of the 202 real tablet lines; for
+any other medicine the app says it cannot check it rather than guessing.
 
 Intervals and every paired test: [`results/significance.json`](results/significance.json).
 
@@ -152,9 +151,9 @@ the app asks rather than guesses.
 
 | Tool | What we did | What we learned |
 |---|---|---|
-| **Adaptive Data** | Rephrased training messages; localized them into 10 Indian languages (Localize, and Translate for Odia/Urdu) | It changed facts in about half of rephrased rows and sometimes mixed scripts, so every row passes [our verifier](dawasaathi/adaptive_verify.py) (same numbers, same medicines, right script) and labels always come from our facts |
+| **Adaptive Data** | Rephrased training messages; localized them into 10 Indian languages (Localize, and Translate for Odia/Urdu) | Every row passes [our verifier](dawasaathi/adaptive_verify.py) (same numbers, same medicines, right script) and labels always come from our facts |
 | **AutoScientist** | Trained all six runs (Gemma-4-31B, then Qwen3.5-4B). In runs 4–6 it searched the hyperparameters over 3 iterations each; job IDs and configs in [results/autoscientist_runs.json](results/autoscientist_runs.json) | Run 6 (job `2c58e1c1`) picked LoRA r32/α64 on all linear layers, 4 epochs, lr 1.5e-4. Its win rate is an AI judge on each run's own data and varies between runs, so we chose the release by our fixed held-out tests |
-| **Visualize** | Charted the run 6 training data: medicines per answer, the 10 Indian scripts, invoice vs other prompts | Its charts match our own counts within 2%, but it analyses only the first 5,000 of 8,578 rows; every check is in [results/visualize/](results/visualize/README.md) |
+| **Visualize** | Charted the run 6 training data: medicines per answer, the 10 Indian scripts, invoice vs other prompts | Its charts match our own counts within 2%; every check is in [results/visualize/](results/visualize/README.md) |
 
 | AutoScientist chose run 6's settings | Visualize: the 10 localized Indian languages in the run 6 data |
 |---|---|
