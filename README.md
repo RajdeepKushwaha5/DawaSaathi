@@ -135,7 +135,7 @@ reads bills the way real pharmacies print them.
 Adaptive Data and kept only if our verifier confirmed the same numbers and medicines. Most "asks" here are
 spelling confirmations of transliterated brand names.
 ² Counted per prescription; "correct" needs every medicine and dose right. OCR misses most handwriting, so
-the app asks rather than guesses ([results/real_rx27.json](results/real_rx27.json)).
+the app asks rather than guesses.
 
 **Other findings**
 
@@ -154,7 +154,13 @@ the app asks rather than guesses ([results/real_rx27.json](results/real_rx27.jso
 |---|---|---|
 | **Adaptive Data** | Rephrased training messages; localized them into 10 Indian languages (Localize, and Translate for Odia/Urdu) | It changed facts in about half of rephrased rows and sometimes mixed scripts, so every row passes [our verifier](dawasaathi/adaptive_verify.py) (same numbers, same medicines, right script) and labels always come from our facts |
 | **AutoScientist** | Trained all six runs (Gemma-4-31B, then Qwen3.5-4B). In runs 4–6 it searched the hyperparameters over 3 iterations each; job IDs and configs in [results/autoscientist_runs.json](results/autoscientist_runs.json) | Run 6 (job `2c58e1c1`) picked LoRA r32/α64 on all linear layers, 4 epochs, lr 1.5e-4. Its win rate is an AI judge on each run's own data and varies between runs, so we chose the release by our fixed held-out tests |
-| **Visualize** | Explored the training data by style and source | Dashboard screenshots and notes in [results/visualize/](results/visualize/) |
+| **Visualize** | Charted the run 6 training data: medicines per answer, the 10 Indian scripts, invoice vs other prompts | Its charts match our own counts within 2%, but it analyses only the first 5,000 of 8,578 rows; every check is in [results/visualize/](results/visualize/README.md) |
+
+| AutoScientist chose run 6's settings | Visualize: the 10 localized Indian languages in the run 6 data |
+|---|---|
+| ![AutoScientist config](results/visualize/run6_6_autoscientist_config.png) | ![Scripts](results/visualize/run6_2_languages.png) |
+| **Dashboard: Adaptive Data and AutoScientist on each run** | **Visualize: invoice prompts carry more medicines** |
+| ![Dashboard](results/visualize/run6_4_dashboard.png) | ![Invoices](results/visualize/run6_3_invoices.png) |
 
 ## Data
 
@@ -188,7 +194,6 @@ python -m dawasaathi.notation_eval score              # synthetic sets in real n
 python -m dawasaathi.bills_eval score preds/run6/run6_real_bills.jsonl preds/run6/run6_real_bills_holdout.jsonl
 python -m dawasaathi.stats                            # confidence intervals and paired tests
 python -m dawasaathi.gold_eval score preds/run6/run6_val_rx2_clean.jsonl preds/run6/run6_val_rx2_photo.jsonl
-python -m dawasaathi.real_eval score preds/run6/run6_real_rx.jsonl
 python -m dawasaathi.figures                          # figures
 ```
 
