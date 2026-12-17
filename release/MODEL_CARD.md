@@ -45,6 +45,8 @@ Fine-tuned from [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) with *
 (run 6, LoRA r32, merged). The 2.6 GB [Q4_K_M GGUF](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b-GGUF)
 runs on a laptop CPU in about 40 seconds per bill.
 
+[![Watch the 3-minute demo](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/demo_thumbnail.png)](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/dawasaathi_demo.mp4)
+
 ## Results at a glance
 
 **In one line:** on 101 real Indian pharmacy invoices never used to build it, including a 68-bill blind test fixed in advance, this 4B model reads 130 of 202 medicine lines right (its base: 28) and matches the largest models Adaption hosts, Qwen3.5-397B (133) and GLM-5.2 (127), while running on a laptop CPU.
