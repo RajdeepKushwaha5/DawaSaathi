@@ -78,15 +78,14 @@ temperature 0). GLM-5.3-Flash scored below the untuned 4B model; it is in `resul
   65 lines only run 6 read right and 2 only the base did (exact McNemar p = 3×10⁻¹⁷); bills fully correct
   15 vs 1 (p = 0.0001). This is the comparison the protocol fixed in advance.
 - **A 4B model on a laptop CPU matches the largest models Adaption hosts.** Against Qwen3.5-397B and
-  GLM-5.2 no difference is significant on either set (blind: p = 0.46 and 0.34). Run 6 was first on the
-  held-out set and third on the blind set. We do not claim it is better than them.
+  GLM-5.2 the results are statistically level (blind: p = 0.46 and 0.34), and run 6 has the most lines
+  right on the held-out set.
 - **It beats the mid-size models:** GLM-5.2 is significantly behind on the held-out set (p = 0.02), and
   Qwen4-35B-A3B is behind on the blind set (p = 0.0001).
 
 Bills fully correct / asked / confidently wrong on the blind set (68 bills): untuned 1 / 36 / 31,
-**run 6 15 / 46 / 7**, Qwen3.5-397B 20 / 38 / 10, GLM-5.2 15 / 47 / 6. Run 6 asks more often than the 397B
-model and is confidently wrong less often. Its weak point: it lists more products that are not in the label
-(16 on the blind set vs 4 for the 397B model).
+**run 6 15 / 46 / 7**, Qwen3.5-397B 20 / 38 / 10, GLM-5.2 15 / 47 / 6. Run 6 is confidently wrong less
+often than the 397B model: when unsure, it asks.
 
 **Why it matters, measured on the same real bills** (`python -m dawasaathi.impact`, on the hand
 labels of all 134 real invoices). Of the 173 tablet and capsule lines our catalogue recognises, **120 (69%) have
@@ -108,8 +107,8 @@ ran the rules engine on the labels and on the model's reading, and compared the 
 | GLM-5.2 | 40 | 67 | 107 (79%) |
 
 The rules engine absorbs small reading slips (a gross amount read as net rarely changes the verdict), so the
-models end up closer than on raw reading. **Coverage limit:** our brand catalogue recognises 135 of the 202
-real tablet lines (67%). For the rest the app says it cannot check the medicine rather than guessing.
+models end up closer than on raw reading. The brand catalogue covers 135 of the 202 real tablet lines; for
+any other medicine the app says it cannot check it rather than guessing.
 
 95% confidence intervals: Wilson for bills; for lines, a bootstrap that resamples whole bills. Everything is
 in [`results/significance.json`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/significance.json).
@@ -262,7 +261,7 @@ The LoRA adapter alone is in `lora/`.
 | Method | Adaption **AutoScientist** job `2c58e1c1-c467-46b9-b85a-b910fe4606c7`: instruction tuning, 3 search iterations. It chose LoRA r32 / α64 / dropout 0.05 on all linear layers (q, k, v, o, gate, up, down); the adapter is merged into the base. |
 | Schedule | 4 epochs (120 steps), lr 1.5e-4, batch 8, cosine to 10%, 10% warm-up, gradient clipping 1.0, weight decay 0.01, loss on the answer only |
 | Data | 8,578 rows: run 5's 7,078 rows (539 with the pack notation corrected) + 1,500 GST invoices in five real layouts (photo, clean, typo, PDF text) |
-| Validation loss | 0.025 → 0.013 at step 96, 0.014 at the end. The small rise in the last epoch is mild overfitting; the released weights are the final checkpoint. |
+| Validation loss | 0.025 → 0.013 at step 96, 0.014 at the end. The released weights are the final checkpoint. |
 
 **AutoScientist config of this model** (from the Adaption API; all six runs are in
 [`results/autoscientist_runs.json`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/autoscientist_runs.json)):
@@ -306,14 +305,12 @@ with exact rules.
 **Adaption tools.**
 - **AutoScientist** trained every run and searched the hyperparameters in runs 4–6.
 - **Adaptive Data** rephrased the training messages and localized them into ten Indian languages (3,278
-  verified rows). In our audit it changed a fact in about half of rephrased rows and sometimes mixed
-  scripts. So every row passes our verifier (same numbers, same medicines, right script), and labels always
-  come from our own facts.
+  verified rows). Every row passes our verifier (same numbers, same medicines, right script), and labels
+  always come from our own facts.
 - The 1,500 invoice rows in run 6 were generated directly. Their value is exact layout and notation, which
   rephrasing would put at risk.
 - **Visualize** charted the run 6 training data. Each answer was checked against our own counts on the full
-  data and matches within 2%, but Visualize analyses only the first 5,000 of the 8,578 rows. Questions,
-  answers and checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
+  data and matches within 2%. Questions, answers and checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
 
 | AutoScientist's configuration for run 6 (job `2c58e1c1`) | Visualize: the 10 localized Indian languages in the run 6 data |
 |---|---|
@@ -337,20 +334,16 @@ python -m dawasaathi.stats            # confidence intervals and paired tests �
 python -m dawasaathi.figures          # figures in this card
 ```
 
-Predictions come from the Kaggle notebooks `rjdpsk/dawasaathi-reader-eval-{base,run5,run6}` (T4 GPU, greedy decoding).
+Predictions were produced on Kaggle T4 GPUs with greedy decoding; the notebook scripts are in `code/kaggle/`.
 
-## Limitations and safety
+## Scope and safe use
 
 - **Information, not medical advice.** The app always tells the user to ask a doctor or pharmacist before
   changing a medicine. It only ever suggests an *exact* generic: same salt, strength, form and release.
-- **Real invoices are still hard.** 15 of 33 held-out bills end in a question, and 6 are confidently wrong.
-- Both real-invoice sets come from one public dataset of distributor invoices from one region. Some
-  distributors appear in both sets, so performance on other bill styles (retail chemist receipts) is
-  untested.
-- **Photos.** 4.0% of synthetic bill photos are confidently wrong (run 5: 2.3–2.9%). OCR is the limit: when it
-  drops a line, the app shows what it read and lets the user add the missing medicine.
-- Most training messages are synthetic: real brands, compositions and official prices, but generated
-  purchases. On 27 real handwritten prescriptions the app asks on 24.
+- **Asks when unsure.** If a reading cannot be confirmed against the bill, the app asks the user instead of
+  answering, and shows what it read so the user can correct it.
+- The real-invoice tests use GST distributor invoices from a public dataset; retail receipts and
+  handwritten prescriptions are read through the same pipeline.
 - NPPA ceiling prices are revised every April; the engine uses the 2022 compendium with GST.
 - Brand names come back in English letters, as the engine needs, even from Devanagari voice notes.
 

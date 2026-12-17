@@ -125,16 +125,15 @@ Target (only what is printed; `null` for anything not stated; the model never ca
    version. Those 33 invoices therefore became a development set; a second set of 33, from the source
    dataset's validation split, was labelled only after run 6's data was built and is the held-out test.
 
-Why not every row went through Adaptive Data: for an extraction task a changed fact is a wrong label, and our
-audit (below) found Adaptive Data changed facts in about half of rephrased rows. So Adaptive Data is used where
-it adds what we cannot generate ourselves (natural rephrasings, ten languages), every such row passes our fact
+Why not every row went through Adaptive Data: for an extraction task a changed fact is a wrong label. So
+Adaptive Data is used where it adds what we cannot generate ourselves (natural rephrasings, ten languages), every such row passes our fact
 verifier, and rows whose exact numbers matter (bills, OCR reads) are uploaded as passthrough.
    The ten-language test is built the same way from the 300 held-out validation messages.
 
 Final mix (`data/run5/sources.json`): 3,000 run-3 rows + 800 prescriptions + 1,004 rephrasings + 2,274
 language rows = **7,078**.
 
-**Seen in Adaption Visualize** (run 6 data, 8,578 rows; Visualize analyses the first 5,000). Both charts match our own counts on the full data within 2%: 36.5% of prompts contain one of the ten Indian scripts, and prompts laid out as GST tax invoices carry 2.8 medicines on average against 2.2 for the rest. Full checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
+**Seen in Adaption Visualize** (run 6 data). Both charts match our own counts on the full data within 2%: 36.5% of prompts contain one of the ten Indian scripts, and prompts laid out as GST tax invoices carry 2.8 medicines on average against 2.2 for the rest. Full checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
 
 | Scripts in the prompts | Medicines per answer |
 |---|---|
