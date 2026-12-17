@@ -56,10 +56,16 @@ def cluster_bootstrap_ci(clusters: Sequence[tuple[int, int]], seed: int = 0,
     return (rates[int(0.025 * draws)], rates[int(0.975 * draws) - 1])
 
 
+def _bill_preds(model: str, split: str) -> Path:
+    """Our own models live in preds/<model>/; models hosted by Adaption in preds/hosted/."""
+    suffix = "" if split == "dev" else f"_{split}"
+    own = Path(f"preds/{model}/{model}_real_bills{suffix}.jsonl")
+    return own if own.exists() else Path(f"preds/hosted/{model}_real_bills{suffix}.jsonl")
+
+
 def _bills(models: Sequence[str], split: str) -> dict:
     from .bills_eval import score
-    suffix = "_holdout" if split == "holdout" else ""
-    rows = {m: {r["id"]: r for r in score(Path(f"preds/{m}/{m}_real_bills{suffix}.jsonl"))["rows"]} for m in models}
+    rows = {m: {r["id"]: r for r in score(_bill_preds(m, split))["rows"]} for m in models}
     out: dict = {}
     for m, by_id in rows.items():
         correct = sum(r["outcome"] == "correct" for r in by_id.values())
@@ -70,6 +76,9 @@ def _bills(models: Sequence[str], split: str) -> dict:
     for other in models[:-1]:
         right = {m: {k: r["outcome"] == "correct" for k, r in rows[m].items()} for m in (other, models[-1])}
         out[f"{models[-1]}_vs_{other}_bills"] = mcnemar_exact(right[models[-1]], right[other])
+        lines = {m: {f"{k}#{i}": ok for k, r in rows[m].items() for i, ok in enumerate(r["lines"])}
+                 for m in (other, models[-1])}
+        out[f"{models[-1]}_vs_{other}_lines"] = mcnemar_exact(lines[models[-1]], lines[other])
     return out
 
 
@@ -104,9 +113,14 @@ def _synthetic(models: Sequence[str]) -> dict:
 
 def main(out: Path = Path("results/significance.json")) -> None:
     models = ("base", "run5", "run6")                 # the last one is compared with each of the others
-    bill_models = ("base", "run5", "qwen397b", "run6")  # + Qwen3.5-397B on Adaption, same prompt, thinking off
+    hosted = ("gemma-4-26b-a4b-it", "gemma-4-31b-it", "glm-5.3-flash", "glm-5.2", "deepseek-v4.1-flash-1017",
+              "qwen4-35b-a3b", "qwen397b")             # every model Adaption hosts that answered; same prompt, thinking off
+    bill_models = ("base", "run5", *hosted, "run6")
     table = {"real_bills_holdout": _bills(bill_models, "holdout"), "real_bills_dev": _bills(bill_models, "dev"),
              "real_notation": _synthetic(models)}
+    blind = [m for m in ("base", *hosted, "run6") if _bill_preds(m, "blind").exists()]
+    if Path("data/real/bills_blind_labels.jsonl").exists() and blind and blind[-1] == "run6":
+        table["real_bills_blind"] = _bills(blind, "blind")
     out.write_text(json.dumps(table, indent=1), encoding="utf-8")
     print(json.dumps(table, indent=1))
 

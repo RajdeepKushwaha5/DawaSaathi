@@ -72,21 +72,23 @@ def score_one(label: dict, raw: str, source: str) -> dict:
         items = parse_extraction(raw)
     except ExtractionError:
         items = []
-    found, right, used = 0, 0, set()
+    found, right, used, per_line = 0, 0, set(), []
     for gold in label["required"]:
         hit = next((k for k, item in enumerate(items)
                     if k not in used and same_medicine(gold["brand"], item["brand"] or "")), None)
         if hit is None:
+            per_line.append(False)
             continue
         used.add(hit)
         found += 1
-        right += line_ok(gold, items[hit])
+        per_line.append(line_ok(gold, items[hit]))
+        right += per_line[-1]
     invented = [item["brand"] for k, item in enumerate(items) if k not in used
                 and not any(is_optional(o, item["brand"] or "") for o in label["optional"])]
     perfect = right == len(label["required"]) and not invented
     outcome = "asked" if not result.certain else ("correct" if perfect else "wrong")
     return {"id": label["id"], "outcome": outcome, "required": len(label["required"]), "found": found,
-            "line_ok": right, "invented": invented, "asks": list(result.confirmations)}
+            "line_ok": right, "lines": per_line, "invented": invented, "asks": list(result.confirmations)}
 
 
 def inputs() -> None:
@@ -101,6 +103,8 @@ def inputs() -> None:
 def score(pred_path: Path) -> dict:
     labels, texts = {}, {}
     for labels_path, ocr_path, _ in SETS.values():
+        if not labels_path.exists():   # a set that has not been labelled yet
+            continue
         labels.update({r["id"]: r for r in map(json.loads, labels_path.open(encoding="utf-8"))})
         texts.update({o["id"]: o["ocr"] for o in json.loads(ocr_path.read_text(encoding="utf-8"))})
     rows = [score_one(labels[p["id"]], p["prediction"], texts[p["id"]])

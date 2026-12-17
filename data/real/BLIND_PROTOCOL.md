@@ -30,3 +30,18 @@ the results are reported whatever they are.
   confidently-wrong rate. Secondary: run 6 vs Qwen3.5-397B. Intervals: Wilson for proportions,
   per-bill cluster bootstrap for lines.
 - Nothing about the model or the scoring changes after this commit.
+
+## Frozen before any prediction (2026-12-17)
+
+- 95 bills sampled; 68 have a tablet or capsule line (125 required lines); 27 excluded, each with its reason in
+  `bills_blind_excluded.jsonl` (injections, syrups or creams only, stock statements, one duplicate invoice,
+  one bill whose tablet name is too faded to read).
+- Orientation: Roboflow's copies are rotated by 0 or 90 degrees and some photos were taken sideways. Pages were
+  turned upright by eye from thumbnail sheets; for sideways pages the OCR score picked the quarter turn.
+- Labels were drafted by the AI assistant from the OCR text and, where the OCR was unclear, from the image.
+- SHA-256 of the frozen files:
+  - `bills_blind_labels.jsonl` 608cf552d7e5bf26380651cce1de709d7a02da51b5f462c268047be8adc7cd4e
+  - `bills_blind_ocr_v5.json` 3186899cabdc93405467b9f386b5f303f54a466b535616278df6d665aacadd39
+  - `bills_blind_excluded.jsonl` a83af7d661096015ff0c00a6a81ba4cdebd3f43ef5716940bbce7359c3d5e6a2
+- A person then checks every label against its image **without seeing any model's answers**. Every correction
+  is listed, and results are reported on both the frozen draft labels and the checked labels.
