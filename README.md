@@ -206,18 +206,6 @@ Predictions are produced on a free Kaggle GPU by the scripts in [kaggle/](kaggle
 | `release/` | Model card, dataset card, translation review |
 | `tests/` | Unit tests |
 
-## Limitations
-
-- It is information, not medical advice. The card always says to ask a doctor or pharmacist before changing a
-  medicine.
-- Real handwritten prescriptions are mostly unreadable to OCR; the app asks rather than guesses.
-- Card translations other than Hindi and English are machine-assisted and back-translation checked, not
-  reviewed by native speakers ([review](release/CARD_TRANSLATIONS_REVIEW.md)).
-- Prices on training bills are generated; brand compositions and official prices are real.
-- Both real-invoice test sets come from one public dataset of distributor invoices from one region, and some
-  distributors appear in both; retail chemist receipts are untested.
-- 4.0% of synthetic bill photos are confidently wrong (OCR drops or merges lines).
-
 ## Credits
 
 Jan Aushadhi data: Pharmaceuticals & Medical Devices Bureau of India (PMBI). Ceiling prices: National
