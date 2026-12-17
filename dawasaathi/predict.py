@@ -20,7 +20,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--max-tokens", type=int, default=900)
+    parser.add_argument("--reasoning-effort", default=None,
+                        help='e.g. "none" to turn thinking off on hosted reasoning models')
     args = parser.parse_args(argv)
+    extra = {"reasoning_effort": args.reasoning_effort} if args.reasoning_effort else {}
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     from adaption import Adaption
 
@@ -43,7 +46,7 @@ def main(argv: list[str] | None = None) -> None:
                 try:
                     reply = client.chat.completions.create(
                         model=args.model, messages=[{"role": "user", "content": row["prompt"]}],
-                        max_tokens=args.max_tokens, temperature=0)
+                        max_tokens=args.max_tokens, temperature=0, **extra)
                     text = reply.choices[0].message.content or ""
                     break
                 except Exception as error:  # network/rate limits: retry, then record the failure

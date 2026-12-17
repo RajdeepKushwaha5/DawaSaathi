@@ -41,6 +41,8 @@ SETS = {   # name: (labels, OCR text, Kaggle inputs). ids never overlap ("bill-"
             Path("kaggle/eval-inputs/real_bills_inputs.jsonl")),
     "holdout": (Path("data/real/bills_holdout_labels.jsonl"), Path("data/real/bills_holdout_ocr_v5.json"),
                 Path("kaggle/eval-inputs/real_bills_holdout_inputs.jsonl")),
+    "blind": (Path("data/real/bills_blind_labels.jsonl"), Path("data/real/bills_blind_ocr_v5.json"),
+              Path("kaggle/eval-inputs/real_bills_blind_inputs.jsonl")),
 }
 AMOUNT_TOLERANCE = 0.5
 # Optional (non-tablet) products are labelled with their form ("Megaheal cream"); bills print a size or strength

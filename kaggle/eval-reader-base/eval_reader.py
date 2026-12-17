@@ -28,8 +28,8 @@ SETS = {"val300_inputs.jsonl": "val300", "val300_noisy_inputs.jsonl": "val300_no
         "val_photo_b_inputs.jsonl": "val_photo_b",
         "val_photo_v5_inputs.jsonl": "val_photo_v5", "val_photo_b_v5_inputs.jsonl": "val_photo_b_v5",
         "real_rx_inputs.jsonl": "real_rx", "val_rx2_clean_inputs.jsonl": "val_rx2_clean", "val_rx2_photo_inputs.jsonl": "val_rx2_photo",
-        "val_lang_inputs.jsonl": "val_lang", "real_bills_inputs.jsonl": "real_bills", "real_bills_holdout_inputs.jsonl": "real_bills_holdout", "val300_rn_inputs.jsonl": "val300_rn", "val300_noisy_rn_inputs.jsonl": "val300_noisy_rn", "val_pdf_rn_inputs.jsonl": "val_pdf_rn", "val_photo_v5_rn_inputs.jsonl": "val_photo_v5_rn", "val_photo_b_v5_rn_inputs.jsonl": "val_photo_b_v5_rn", "val_lang_rn_inputs.jsonl": "val_lang_rn"}
-WANT = {"base": {'val300_rn', 'val300_noisy_rn', 'val_pdf_rn', 'val_lang_rn'}, "finetuned": {'val_lang'}, "run3": {'val_lang'},
+        "val_lang_inputs.jsonl": "val_lang", "real_bills_inputs.jsonl": "real_bills", "real_bills_holdout_inputs.jsonl": "real_bills_holdout", "real_bills_blind_inputs.jsonl": "real_bills_blind", "val300_rn_inputs.jsonl": "val300_rn", "val300_noisy_rn_inputs.jsonl": "val300_noisy_rn", "val_pdf_rn_inputs.jsonl": "val_pdf_rn", "val_photo_v5_rn_inputs.jsonl": "val_photo_v5_rn", "val_photo_b_v5_rn_inputs.jsonl": "val_photo_b_v5_rn", "val_lang_rn_inputs.jsonl": "val_lang_rn"}
+WANT = {"base": {'real_bills_blind'}, "finetuned": {'val_lang'}, "run3": {'val_lang'},
         "run4": {'challenge', 'real_rx', 'val300', 'val300_noisy', 'val_pdf', 'val_photo_b_v5', 'val_photo_v5', 'val_rx2_clean', 'val_rx2_photo', 'val_lang'}}   # each model runs only what it still needs
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
