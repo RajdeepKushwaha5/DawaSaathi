@@ -47,26 +47,45 @@ runs on a laptop CPU in about 40 seconds per bill.
 
 ## Results at a glance
 
-On **33 real Indian pharmacy invoices it never saw** (a public dataset, labelled by us from the images):
+Two sets of **real Indian pharmacy invoices that were never used to build the model** (a public CC BY 4.0
+dataset). Every model gets the same OCR text and the same prompt, and the same code scores it:
 
-| | Qwen3.5-4B untuned | DawaSaathi run 5 | Qwen3.5-397B (~100× larger) | **DawaSaathi run 6 (this model, 4B)** |
-|---|---|---|---|---|
-| Medicine lines read right | 16 / 77 (21%) [7–36] | 3 / 77 (4%) [0–9] | 53 / 77 (69%) [50–84] | **55 / 77 (71%) [53–86]** |
-| Bills fully correct | 2 / 33 [2–20%] | 0 / 33 [0–10%] | 12 / 33 [22–53%] | **12 / 33 [22–53%]** |
-| Bills confidently wrong | 14 / 33 | 9 / 33 | 5 / 33 | **6 / 33** |
+- **Held-out, 33 bills:** labelled after run 6's training data was frozen.
+- **Blind, 68 bills:** a fresh random sample from a part of the dataset we had never opened. The
+  [protocol](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/data/real/BLIND_PROTOCOL.md) was
+  committed first, then the labels' SHA-256, and only then was any model run.
 
-**A model that runs on a laptop CPU matches one about 100 times larger on real invoices.** Qwen3.5-397B was
-called through Adaption's own inference API with the same prompt, thinking off and temperature 0, and scored
-by the same code.
+| Medicine lines read right | Held-out (77 lines) | Blind (125 lines) | Both (202 lines) |
+|---|---|---|---|
+| Qwen3.5-4B untuned (our base) | 16 (21%) | 12 (10%) | 28 (14%) |
+| **DawaSaathi run 6 (this model, 4B, laptop CPU)** | **55 (71%)** | **75 (60%)** | **130 (64%)** |
+| Qwen3.5-397B (~100× larger) | 53 (69%) | 80 (64%) | 133 (66%) |
+| GLM-5.2 | 46 (60%) | 81 (65%) | 127 (63%) |
+| DeepSeek-V4.1-Flash | 39 (51%) | 71 (57%) | 110 (54%) |
+| Gemma-4-26B-A4B | 43 (56%) | 63 (50%) | 106 (52%) |
+| Gemma-4-31B | 35 (45%) | 68 (54%) | 103 (51%) |
+| Qwen4-35B-A3B | 35 (45%) | 48 (38%) | 83 (41%) |
 
-95% confidence intervals in brackets (Wilson for bills; for lines, a bootstrap that resamples whole bills).
-Exact McNemar tests on "bill fully correct":
-- **vs untuned:** p = 0.006 (11 bills only run 6 got right, 1 only the untuned model got right).
-- **vs run 5:** p = 0.0005.
-- **vs Qwen3.5-397B:** a tie, p = 1.0 (3 bills each).
+The hosted models are every model Adaption's inference API serves that answered (thinking off,
+temperature 0). GLM-5.3-Flash scored below the untuned 4B model; it is in `results/significance.json`.
 
-On the 33 dev invoices, run 6 was confidently wrong on 2 bills and the 397B model on 10. Those bills shaped
-run 6's training data, though, so we count only the held-out tie as evidence.
+**What this shows:**
+- **Fine-tuning works on real documents:** run 6 vs its own base, 130 vs 28 lines. On the blind set alone,
+  65 lines only run 6 read right and 2 only the base did (exact McNemar p = 3×10⁻¹⁷); bills fully correct
+  15 vs 1 (p = 0.0001). This is the comparison the protocol fixed in advance.
+- **A 4B model on a laptop CPU matches the largest models Adaption hosts.** Against Qwen3.5-397B and
+  GLM-5.2 no difference is significant on either set (blind: p = 0.46 and 0.34). Run 6 was first on the
+  held-out set and third on the blind set. We do not claim it is better than them.
+- **It beats the mid-size models:** GLM-5.2 is significantly behind on the held-out set (p = 0.02), and
+  Qwen4-35B-A3B is behind on the blind set (p = 0.0001).
+
+Bills fully correct / asked / confidently wrong on the blind set (68 bills): untuned 1 / 36 / 31,
+**run 6 15 / 46 / 7**, Qwen3.5-397B 20 / 38 / 10, GLM-5.2 15 / 47 / 6. Run 6 asks more often than the 397B
+model and is confidently wrong less often. Its weak point: it lists more products that are not in the label
+(16 on the blind set vs 4 for the 397B model).
+
+95% confidence intervals: Wilson for bills; for lines, a bootstrap that resamples whole bills. Everything is
+in [`results/significance.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/significance.json).
 
 ![Real invoices](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/real_bills.png)
 
@@ -276,7 +295,8 @@ prediction files and evaluation scripts.
 ```bash
 python -m dawasaathi.report           # synthetic test sets → results/results.json
 python -m dawasaathi.notation_eval score   # real-notation table → results/real_notation.json
-python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_holdout.jsonl   # real invoices
+python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_holdout.jsonl   # real invoices, held-out
+python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_blind.jsonl      # real invoices, blind
 python -m dawasaathi.stats            # confidence intervals and paired tests → results/significance.json
 python -m dawasaathi.figures          # figures in this card
 ```

@@ -38,5 +38,5 @@ The exact instruction, results, limitations and credits are in the
 the checks and rules engine in the [GitHub repo](https://github.com/RajdeepKushwaha5/DawaSaathi)
 (`dawasaathi/pipeline.py`): the model reads; code decides.
 
-Built with `llama.cpp` (`convert_hf_to_gguf.py` → `llama-quantize Q4_K_M`) in the Kaggle notebook
-`rjdpsk/dawasaathi-release`. Fine-tuned with AutoScientist by Adaption.
+Built with `llama.cpp` (`convert_hf_to_gguf.py` → `llama-quantize Q4_K_M`) on a Kaggle GPU; the script is
+`kaggle/release/` in the GitHub repo. Fine-tuned with AutoScientist by Adaption.

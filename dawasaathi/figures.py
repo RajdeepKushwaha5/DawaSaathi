@@ -22,8 +22,12 @@ BAR = "#257de0"
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 RUNS = {"Run 5 (prescriptions, rephrasings, 10 languages)": "results/run5/trainer_state.json",
         "Run 6, final (+ real invoice layouts and notation)": "results/run6/trainer_state.json"}
-REAL_BILLS = (("Qwen3.5-4B, untuned", "base"), ("DawaSaathi run 5", "run5"),
-              ("Qwen3.5-397B (~100x larger)", "qwen397b"), ("DawaSaathi run 6 (final, 4B)", "run6"))
+REAL_BILLS = (("DawaSaathi run 6 (4B, this model)", "run6"), ("Qwen3.5-397B (~100x larger)", "qwen397b"),
+              ("GLM-5.2", "glm-5.2"), ("DeepSeek-V4.1-Flash", "deepseek-v4.1-flash-1017"),
+              ("Gemma-4-31B", "gemma-4-31b-it"), ("Gemma-4-26B-A4B", "gemma-4-26b-a4b-it"),
+              ("Qwen4-35B-A3B", "qwen4-35b-a3b"), ("GLM-5.3-Flash", "glm-5.3-flash"),
+              ("Qwen3.5-4B, untuned (our base)", "base"))
+OURS, OTHERS = "#257de0", "#b9b9b9"          # our model in the series blue; every other model recessive grey
 HEADLINE = {
     "Clean text (300 held-out)": [
         ("Gemma-4-31B, end-to-end", "Gemma-4-31B end-to-end (base)"),
@@ -94,28 +98,32 @@ def headline(results: dict, out: Path) -> None:
 
 
 def real_bills(significance: dict, out: Path) -> None:
-    """Held-out real pharmacy invoices: lines read right and bills fully correct, with 95% CIs."""
-    held = significance["real_bills_holdout"]
-    panels = (("Medicine lines read right (77 lines)", "lines_right", "lines_right_ci95"),
-              ("Bills fully correct (33 bills)", "bills_correct", "bills_correct_ci95"))
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.9), sharey=True)
-    names = [n for n, _ in REAL_BILLS]
-    for ax, (title, key, ci_key) in zip(axes, panels):
-        values = [100 * held[m][key][0] / held[m][key][1] for _, m in REAL_BILLS]
-        lows = [100 * held[m][ci_key][0] for _, m in REAL_BILLS]
-        highs = [100 * held[m][ci_key][1] for _, m in REAL_BILLS]
-        errors = [[v - lo for v, lo in zip(values, lows)], [hi - v for v, hi in zip(values, highs)]]
-        ax.bar(range(len(names)), values, color=BAR, width=0.6, yerr=errors, ecolor=MUTED, capsize=3)
-        for i, (v, hi, m) in enumerate(zip(values, highs, (m for _, m in REAL_BILLS))):
-            right, total = held[m][key]
-            ax.annotate(f"{right}/{total}", (i, hi), textcoords="offset points", xytext=(0, 4),
-                        ha="center", fontsize=9, color=INK)
-        ax.set_xticks(range(len(names)), names, rotation=15, ha="right", fontsize=8.5, color=INK)
+    """Medicine lines read right on real invoices never used to build the model: the 33-bill held-out set and
+    the 68-bill blind set (labels frozen before any model ran). Every model sees the same OCR text and prompt."""
+    sets = [("Held-out: 33 real invoices, 77 lines", significance["real_bills_holdout"])]
+    if "real_bills_blind" in significance:
+        sets.append(("Blind, frozen before any model ran: 68 invoices, 125 lines", significance["real_bills_blind"]))
+    order = [(n, m) for n, m in REAL_BILLS if all(m in s for _, s in sets)]
+    fig, axes = plt.subplots(1, len(sets), figsize=(6.2 * len(sets), 0.42 * len(order) + 1.6), sharey=True)
+    axes = axes if len(sets) > 1 else [axes]
+    for ax, (title, table) in zip(axes, sets):
+        for row, (_, m) in enumerate(order):
+            right, total = table[m]["lines_right"]
+            low, high = (100 * x for x in table[m]["lines_right_ci95"])
+            value = 100 * right / total
+            ax.barh(row, value, color=OURS if m == "run6" else OTHERS, height=0.62)
+            ax.errorbar(value, row, xerr=[[value - low], [high - value]], color=MUTED, capsize=2.5, linewidth=1)
+            ax.annotate(f"{right}/{total}", (high, row), textcoords="offset points", xytext=(5, -3),
+                        fontsize=8.5, color=INK)
+        ax.set_yticks(range(len(order)), [n for n, _ in order], fontsize=8.5, color=INK)
+        ax.set_ylim(len(order) - 0.5, -0.5)   # first row on top (shared y axis: set limits, do not invert twice)
+        ax.set_xlim(0, 100)
+        ax.set_xlabel("% of medicine lines read right (95% CI)", color=MUTED, fontsize=9)
         ax.set_title(title, color=INK, fontsize=10, loc="left")
-        ax.set_ylim(0, 100)
         style(ax)
-    axes[0].set_ylabel("% (higher is better)", color=MUTED, fontsize=9)
-    fig.suptitle("Real Indian pharmacy invoices, held out (labelled from the images; bars show 95% CI)",
+        ax.grid(axis="y", visible=False)
+        ax.grid(axis="x", color=GRID, linewidth=0.8)
+    fig.suptitle("Real Indian pharmacy invoices: the 4B DawaSaathi reader vs every model Adaption hosts",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)

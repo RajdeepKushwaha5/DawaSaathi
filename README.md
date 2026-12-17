@@ -43,19 +43,35 @@ Every test message ends as exactly one of: **correct**, **asked the user**, or *
 
 ## Results
 
-**Real Indian pharmacy invoices it never saw** (33 held-out GST invoices from a public dataset, labelled by us
-from the images, labelled only after run 6's training data was frozen). 95% confidence intervals in brackets.
+**101 real Indian pharmacy invoices never used to build the model**, from a public CC BY 4.0 dataset:
 
-| | Untuned Qwen3.5-4B | DawaSaathi run 5 | Qwen3.5-397B (~100× larger) | **DawaSaathi run 6 (release, 4B)** |
-|---|---|---|---|---|
-| Medicine lines read right | 16 / 77 [7–36%] | 3 / 77 [0–9%] | 53 / 77 [50–84%] | **55 / 77 [53–86%]** |
-| Bills fully correct | 2 / 33 | 0 / 33 | 12 / 33 | **12 / 33** (vs untuned: exact McNemar p = 0.006) |
-| Bills confidently wrong | 14 / 33 | 9 / 33 | 5 / 33 | **6 / 33** |
+- **Held-out, 33 bills:** labelled after run 6's training data was frozen.
+- **Blind, 68 bills:** a fresh random sample. The [protocol](data/real/BLIND_PROTOCOL.md) and then the labels'
+  SHA-256 were committed before any model saw these bills.
 
-**A 4B model that runs on a laptop CPU matches one about 100 times larger on real pharmacy invoices.**
-Qwen3.5-397B was called through Adaption's inference API with the same prompt, thinking off and temperature
-0 (`preds/qwen397b/`). The held-out comparison is a tie: 3 bills only run 6 got right, 3 only the 397B
-model got right, p = 1.0.
+Every model gets the same OCR text and prompt; the hosted ones run through Adaption's inference API with
+thinking off and temperature 0 (`preds/hosted/`, `preds/qwen397b/`).
+
+| Medicine lines read right | Held-out (77) | Blind (125) | Both (202) |
+|---|---|---|---|
+| Qwen3.5-4B untuned (our base) | 16 | 12 | 28 (14%) |
+| **DawaSaathi run 6 (4B, laptop CPU)** | **55** | **75** | **130 (64%)** |
+| Qwen3.5-397B (~100× larger) | 53 | 80 | 133 (66%) |
+| GLM-5.2 | 46 | 81 | 127 (63%) |
+| DeepSeek-V4.1-Flash | 39 | 71 | 110 (54%) |
+| Gemma-4-26B-A4B | 43 | 63 | 106 (52%) |
+| Gemma-4-31B | 35 | 68 | 103 (51%) |
+| Qwen4-35B-A3B | 35 | 48 | 83 (41%) |
+| GLM-5.3-Flash | 19 | 10 | 29 (14%) |
+
+- **Fine-tuning works on real documents:** 28 → 130 lines vs its own base. On the blind set, the comparison
+  fixed in advance gives 65 lines only run 6 read right and 2 only the base did (exact McNemar p = 3×10⁻¹⁷);
+  bills fully correct 15 vs 1.
+- **A 4B model on a laptop CPU matches the largest models Adaption hosts.** Against Qwen3.5-397B and GLM-5.2
+  no difference is significant on either set: first on the held-out set, third on the blind set.
+- **Weak point:** run 6 lists more products that are not in the label (16 on the blind set vs 4 for the 397B).
+
+Intervals and every paired test: [`results/significance.json`](results/significance.json).
 
 ![Real invoices](results/real_bills.png)
 
