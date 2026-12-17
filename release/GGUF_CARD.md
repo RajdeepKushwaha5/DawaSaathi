@@ -35,8 +35,8 @@ Send the training instruction followed by the message, with thinking disabled, a
 
 The exact instruction, results, limitations and credits are in the
 [main model card](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b). Always pass the output through
-the checks and rules engine in the [GitHub repo](https://github.com/RajdeepKushwaha5/DawaSaathi)
+the checks and rules engine in the [code folder](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/tree/main/code) of the model repo
 (`dawasaathi/pipeline.py`): the model reads; code decides.
 
 Built with `llama.cpp` (`convert_hf_to_gguf.py` → `llama-quantize Q4_K_M`) on a Kaggle GPU; the script is
-`kaggle/release/` in the GitHub repo. Fine-tuned with AutoScientist by Adaption.
+`code/kaggle/release/` in the model repo. Fine-tuned with AutoScientist by Adaption.

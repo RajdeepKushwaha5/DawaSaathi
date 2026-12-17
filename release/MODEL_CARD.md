@@ -50,11 +50,12 @@ runs on a laptop CPU in about 40 seconds per bill.
 **In one line:** on 101 real Indian pharmacy invoices never used to build it, including a 68-bill blind test fixed in advance, this 4B model reads 130 of 202 medicine lines right (its base: 28) and matches the largest models Adaption hosts, Qwen3.5-397B (133) and GLM-5.2 (127), while running on a laptop CPU.
 
 Two sets of **real Indian pharmacy invoices that were never used to build the model** (a public CC BY 4.0
-dataset). Every model gets the same OCR text and the same prompt, and the same code scores it:
+dataset). The bills, OCR text and labels are public as a benchmark: [Real Indian Pharmacy Invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices).
+Every model gets the same OCR text and the same prompt, and the same code scores it:
 
 - **Held-out, 33 bills:** labelled after run 6's training data was frozen.
 - **Blind, 68 bills:** a fresh random sample from a part of the dataset we had never opened. The
-  [protocol](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/data/real/BLIND_PROTOCOL.md) was
+  [protocol](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/data/real/BLIND_PROTOCOL.md) was
   committed first, then the labels' SHA-256, and only then was any model run. A person then checked every
   label against its image, without seeing any model output: 95 of 95 confirmed, 0 corrections.
 
@@ -111,7 +112,7 @@ models end up closer than on raw reading. **Coverage limit:** our brand catalogu
 real tablet lines (67%). For the rest the app says it cannot check the medicine rather than guessing.
 
 95% confidence intervals: Wilson for bills; for lines, a bootstrap that resamples whole bills. Everything is
-in [`results/significance.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/significance.json).
+in [`results/significance.json`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/significance.json).
 
 ![Real invoices](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/real_bills.png)
 
@@ -167,7 +168,7 @@ text was used.
 
 The synthetic tests were generated with the old backwards notation. So we rewrote only those number pairs,
 in every version of each affected message (clean, typo, PDF, photo OCR, ten languages), and kept the labels
-unchanged ([`notation_eval.py`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/dawasaathi/notation_eval.py)).
+unchanged ([`notation_eval.py`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/dawasaathi/notation_eval.py)).
 The table shows % correct / asked / confidently wrong, with a 95% interval on "correct":
 
 | Test set | Qwen3.5-4B untuned | DawaSaathi run 5 | **DawaSaathi run 6** |
@@ -189,7 +190,7 @@ from 9.5% to 1.3%. The photo sets have no untuned real-notation run.
 
 Those gaps come from bills written backwards compared with real Indian bills, which run 6 now reads the real
 way. Both versions are in
-[`results/real_notation.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/real_notation.json).
+[`results/real_notation.json`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/real_notation.json).
 
 ### Other tests
 
@@ -264,7 +265,7 @@ The LoRA adapter alone is in `lora/`.
 | Validation loss | 0.025 → 0.013 at step 96, 0.014 at the end. The small rise in the last epoch is mild overfitting; the released weights are the final checkpoint. |
 
 **AutoScientist config of this model** (from the Adaption API; all six runs are in
-[`results/autoscientist_runs.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/autoscientist_runs.json)):
+[`results/autoscientist_runs.json`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/autoscientist_runs.json)):
 
 ```json
 {"job_id": "2c58e1c1-c467-46b9-b85a-b910fe4606c7", "model": "Qwen/Qwen3.5-4B", "training_method": "instruction",
@@ -311,11 +312,11 @@ with exact rules.
 - The 1,500 invoice rows in run 6 were generated directly. Their value is exact layout and notation, which
   rephrasing would put at risk.
 - **Visualize** was used to explore the training data. Notes and screenshots are in
-  [`results/visualize/`](https://github.com/RajdeepKushwaha5/DawaSaathi/tree/main/results/visualize).
+  [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/tree/main/code/results/visualize).
 
 ## Reproduce
 
-Everything in this card regenerates from the [GitHub repo](https://github.com/RajdeepKushwaha5/DawaSaathi): code,
+Everything in this card regenerates from the [code folder](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/tree/main/code) of this repo: code,
 prediction files and evaluation scripts.
 
 ```bash
