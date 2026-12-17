@@ -311,8 +311,15 @@ with exact rules.
   come from our own facts.
 - The 1,500 invoice rows in run 6 were generated directly. Their value is exact layout and notation, which
   rephrasing would put at risk.
-- **Visualize** was used to explore the training data. Notes and screenshots are in
-  [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/tree/main/code/results/visualize).
+- **Visualize** charted the run 6 training data. Each answer was checked against our own counts on the full
+  data and matches within 2%, but Visualize analyses only the first 5,000 of the 8,578 rows. Questions,
+  answers and checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
+
+| AutoScientist's configuration for run 6 (job `2c58e1c1`) | Visualize: the 10 localized Indian languages in the run 6 data |
+|---|---|
+| ![AutoScientist config](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_6_autoscientist_config.png) | ![Scripts](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_2_languages.png) |
+| **Dashboard: Adaptive Data and AutoScientist on each run** | **Visualize: invoice prompts carry more medicines** |
+| ![Dashboard](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_4_dashboard.png) | ![Invoices](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_3_invoices.png) |
 
 ## Reproduce
 

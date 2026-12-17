@@ -134,6 +134,12 @@ verifier, and rows whose exact numbers matter (bills, OCR reads) are uploaded as
 Final mix (`data/run5/sources.json`): 3,000 run-3 rows + 800 prescriptions + 1,004 rephrasings + 2,274
 language rows = **7,078**.
 
+**Seen in Adaption Visualize** (run 6 data, 8,578 rows; Visualize analyses the first 5,000). Both charts match our own counts on the full data within 2%: 36.5% of prompts contain one of the ten Indian scripts, and prompts laid out as GST tax invoices carry 2.8 medicines on average against 2.2 for the rest. Full checks: [`results/visualize/`](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/code/results/visualize/README.md).
+
+| Scripts in the prompts | Medicines per answer |
+|---|---|
+| ![Scripts](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_2_languages.png) | ![Items](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/resolve/main/code/results/visualize/run6_1_items.png) |
+
 ## Adaption Adaptive Data: what we found, and the verifier
 
 Adaptive Data is fast at producing natural variety, but for an extraction task a changed fact is a wrong
