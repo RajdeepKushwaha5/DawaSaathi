@@ -225,13 +225,6 @@ Pharmaceutical Pricing Authority (NPPA). Base model: Qwen3.5-4B. Training: Adapt
 Adaptive Data. Real prescription images: Kaggle, mehaksingal (MIT). Real invoice images: Kaggle "Medical
 Bills Dataset", dhruvasingh, from Roboflow Universe "docparse" (otb-lu8tk), CC BY 4.0.
 
-## Related work
-
-Two open-source apps check Indian medicine bills against NPPA and Jan Aushadhi prices: Bill Lens (in-browser
-OCR and a learned matcher) and Dawa Buddy (an API-hosted vision model). DawaSaathi differs in what this
-challenge is about: a small open model fine-tuned with Adaption to *read* bills, measured on how often it is
-confidently wrong, with every price and saving computed by code from official data, and runnable on a CPU.
-
 ## License
 
 Code: Apache-2.0. Model weights follow the base model's Apache-2.0 license.
