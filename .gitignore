@@ -46,3 +46,9 @@ release_out/**/merged/
 data/run6/train.*
 preds/**/*_rnmerged.jsonl
 release_out/
+
+# real-prescription OCR and model outputs on it contain patient names: keep local only
+data/real/prescriptions_ocr_v5.json
+kaggle/eval-inputs/real_rx_inputs.jsonl
+results/real_rx27.json
+preds/**/*real_rx*.jsonl
