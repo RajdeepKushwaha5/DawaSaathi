@@ -8,6 +8,8 @@ shows its answer in 12 Indian languages.
 Built for the Adaption *Adaptive Intelligence Challenge*: Qwen3.5-4B fine-tuned with **Adaption
 AutoScientist** on data built and audited with **Adaptive Data**.
 
+[![Watch the 3-minute demo](results/demo_thumbnail.png)](https://huggingface.co/rajdeepsingh67/dawasaathi-reader-4b/blob/main/dawasaathi_demo.mp4)
+
 | | Link |
 |---|---|
 | Demo (free Kaggle notebook: example cards, score reproduction, live app link) | [rjdpsk/dawasaathi-demo-medicine-bill-checker](https://www.kaggle.com/code/rjdpsk/dawasaathi-demo-medicine-bill-checker) |
