@@ -47,6 +47,8 @@ runs on a laptop CPU in about 40 seconds per bill.
 
 ## Results at a glance
 
+**In one line:** on 101 real Indian pharmacy invoices never used to build it, including a 68-bill blind test fixed in advance, this 4B model reads 130 of 202 medicine lines right (its base: 28) and matches the largest models Adaption hosts, Qwen3.5-397B (133) and GLM-5.2 (127), while running on a laptop CPU.
+
 Two sets of **real Indian pharmacy invoices that were never used to build the model** (a public CC BY 4.0
 dataset). Every model gets the same OCR text and the same prompt, and the same code scores it:
 
@@ -83,6 +85,22 @@ Bills fully correct / asked / confidently wrong on the blind set (68 bills): unt
 **run 6 15 / 46 / 7**, Qwen3.5-397B 20 / 38 / 10, GLM-5.2 15 / 47 / 6. Run 6 asks more often than the 397B
 model and is confidently wrong less often. Its weak point: it lists more products that are not in the label
 (16 on the blind set vs 4 for the 397B model).
+
+**End to end: is the final answer right, not just the reading?** The family sees a verdict (exact Jan
+Aushadhi generic or none, and whether the price is above the NPPA ceiling), not JSON. For each real bill we
+ran the rules engine on the labels and on the model's reading, and compared the verdicts
+(`python -m dawasaathi.bills_e2e`):
+
+| Final verdict right, lines the engine can check | Held-out (52) | Blind (83) | Both (135) |
+|---|---|---|---|
+| Qwen3.5-4B untuned | 21 | 37 | 58 (43%) |
+| **DawaSaathi run 6** | **34** | **64** | **98 (73%)** |
+| Qwen3.5-397B | 32 | 63 | 95 (70%) |
+| GLM-5.2 | 40 | 67 | 107 (79%) |
+
+The rules engine absorbs small reading slips (a gross amount read as net rarely changes the verdict), so the
+models end up closer than on raw reading. **Coverage limit:** our brand catalogue recognises 135 of the 202
+real tablet lines (67%). For the rest the app says it cannot check the medicine rather than guessing.
 
 95% confidence intervals: Wilson for bills; for lines, a bootstrap that resamples whole bills. Everything is
 in [`results/significance.json`](https://github.com/RajdeepKushwaha5/DawaSaathi/blob/main/results/significance.json).
@@ -297,6 +315,7 @@ python -m dawasaathi.report           # synthetic test sets → results/results.
 python -m dawasaathi.notation_eval score   # real-notation table → results/real_notation.json
 python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_holdout.jsonl   # real invoices, held-out
 python -m dawasaathi.bills_eval score preds/run6/run6_real_bills_blind.jsonl      # real invoices, blind
+python -m dawasaathi.bills_e2e preds/run6/run6_real_bills_blind.jsonl           # final verdicts vs labels
 python -m dawasaathi.stats            # confidence intervals and paired tests → results/significance.json
 python -m dawasaathi.figures          # figures in this card
 ```

@@ -71,6 +71,22 @@ thinking off and temperature 0 (`preds/hosted/`, `preds/qwen397b/`).
   no difference is significant on either set: first on the held-out set, third on the blind set.
 - **Weak point:** run 6 lists more products that are not in the label (16 on the blind set vs 4 for the 397B).
 
+**End to end: is the final answer right, not just the reading?** The family sees a verdict (exact Jan
+Aushadhi generic or none, and whether the price is above the NPPA ceiling), not JSON. For each real bill we
+ran the rules engine on the labels and on the model's reading, and compared the verdicts
+(`python -m dawasaathi.bills_e2e`):
+
+| Final verdict right, lines the engine can check | Held-out (52) | Blind (83) | Both (135) |
+|---|---|---|---|
+| Qwen3.5-4B untuned | 21 | 37 | 58 (43%) |
+| **DawaSaathi run 6** | **34** | **64** | **98 (73%)** |
+| Qwen3.5-397B | 32 | 63 | 95 (70%) |
+| GLM-5.2 | 40 | 67 | 107 (79%) |
+
+The rules engine absorbs small reading slips (a gross amount read as net rarely changes the verdict), so the
+models end up closer than on raw reading. **Coverage limit:** our brand catalogue recognises 135 of the 202
+real tablet lines (67%). For the rest the app says it cannot check the medicine rather than guessing.
+
 Intervals and every paired test: [`results/significance.json`](results/significance.json).
 
 ![Real invoices](results/real_bills.png)

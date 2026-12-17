@@ -82,6 +82,17 @@ def _bills(models: Sequence[str], split: str) -> dict:
     return out
 
 
+def _end_to_end(models: Sequence[str], split: str) -> dict:
+    """Final verdict (Jan Aushadhi status, generic, NPPA flag) from the model's reading vs from the labels."""
+    from .bills_e2e import score
+    out: dict = {}
+    for m in models:
+        result = score(_bill_preds(m, split))
+        clusters = [(r["right"], r["checkable"]) for r in result["rows"] if r["checkable"]]
+        out[m] = {**result["summary"], "lines_answered_right_ci95": cluster_bootstrap_ci(clusters)}
+    return out
+
+
 def _synthetic(models: Sequence[str]) -> dict:
     from . import lang_eval
     from .notation_eval import FULL_PREDS, INPUTS, SETS, VAL, _sources
@@ -121,6 +132,7 @@ def main(out: Path = Path("results/significance.json")) -> None:
     blind = [m for m in ("base", *hosted, "run6") if _bill_preds(m, "blind").exists()]
     if Path("data/real/bills_blind_labels.jsonl").exists() and blind and blind[-1] == "run6":
         table["real_bills_blind"] = _bills(blind, "blind")
+        table["end_to_end"] = {split: _end_to_end(("base", *hosted, "run6"), split) for split in ("holdout", "blind")}
     out.write_text(json.dumps(table, indent=1), encoding="utf-8")
     print(json.dumps(table, indent=1))
 
