@@ -30,6 +30,32 @@ tags:
   - autoscientist
 datasets:
   - rajdeepsingh67/dawasaathi-reader-data
+  - rajdeepsingh67/indian-pharmacy-invoices
+model-index:
+  - name: DawaSaathi Reader 4B
+    results:
+      - task:
+          type: image-text-to-text
+          name: Reading medicine lines from real Indian pharmacy invoices
+        dataset:
+          type: rajdeepsingh67/indian-pharmacy-invoices
+          name: Real Indian Pharmacy Invoices (held-out, 33 bills)
+          split: holdout
+        metrics:
+          - type: accuracy
+            name: Medicine lines read right (%)
+            value: 71.4
+      - task:
+          type: image-text-to-text
+          name: Reading medicine lines from real Indian pharmacy invoices
+        dataset:
+          type: rajdeepsingh67/indian-pharmacy-invoices
+          name: Real Indian Pharmacy Invoices (blind, 68 bills, pre-registered)
+          split: blind
+        metrics:
+          - type: accuracy
+            name: Medicine lines read right (%)
+            value: 60.0
 ---
 
 # DawaSaathi Reader 4B · दवा साथी
